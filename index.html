@@ -1,0 +1,3607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Пушин Новый Год">
+<meta name="theme-color" content="#0b1530">
+<title>Пушин и Новогоднее Приключение ❄️</title>
+<style>
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --gold: #ffd86b;
+    --red: #e83b4b;
+    --ice: #a8e6ff;
+    --glass: rgba(14, 24, 52, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.22);
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #081229;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Nunito", "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    touch-action: none;
+  }
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* Festive top garland decoration on overlays */
+  .garland-strip {
+    position: fixed;
+    top: var(--safe-top);
+    left: 0;
+    right: 0;
+    height: 22px;
+    pointer-events: none;
+    z-index: 45;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    overflow: hidden;
+    opacity: 0.92;
+  }
+  .bulb {
+    width: 10px;
+    height: 14px;
+    border-radius: 50% 50% 55% 55%;
+    margin-top: 3px;
+    position: relative;
+    animation: twinkle 1.8s ease-in-out infinite alternate;
+  }
+  .bulb::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 2px;
+    width: 6px;
+    height: 4px;
+    background: #36455a;
+    border-radius: 2px 2px 0 0;
+  }
+  .bulb:nth-child(4n+1) { background: #ff5964; box-shadow: 0 0 10px #ff5964; animation-delay: 0s; }
+  .bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 0 10px #ffd166; animation-delay: 0.45s; }
+  .bulb:nth-child(4n+3) { background: #4cc9f0; box-shadow: 0 0 10px #4cc9f0; animation-delay: 0.9s; }
+  .bulb:nth-child(4n+4) { background: #7ae582; box-shadow: 0 0 10px #7ae582; animation-delay: 1.35s; }
+  @keyframes twinkle {
+    0% { opacity: 0.45; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* HUD */
+  #hud {
+    position: fixed;
+    top: calc(var(--safe-top) + 12px);
+    left: calc(var(--safe-left) + 10px);
+    right: calc(var(--safe-right) + 10px);
+    display: none;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+  .hud-pill {
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.32);
+    white-space: nowrap;
+  }
+  .hud-btn {
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.32);
+    transition: transform 0.1s;
+  }
+  .hud-btn:active { transform: scale(0.9); }
+  #heartsDisplay { letter-spacing: 1px; font-size: 15px; }
+  #lettersMini {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+  .mini-letter {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: rgba(255,255,255,0.4);
+  }
+  .mini-letter.got {
+    background: linear-gradient(135deg, #ffe07d, #f59e0b);
+    border-color: #fff3c4;
+    color: #5b2200;
+    box-shadow: 0 0 8px rgba(255,216,107,0.65);
+  }
+
+  /* Boss health bar */
+  #bossBarWrap {
+    position: fixed;
+    top: calc(var(--safe-top) + 56px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(320px, 72vw);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 21;
+    pointer-events: none;
+  }
+  #bossName {
+    font-size: 13px;
+    font-weight: 800;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    color: #ffe799;
+    letter-spacing: 0.3px;
+  }
+  .boss-track {
+    width: 100%;
+    height: 12px;
+    background: rgba(10, 15, 35, 0.78);
+    border: 2px solid rgba(255, 224, 130, 0.75);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.45);
+  }
+  #bossFill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff3b5c, #ff8f3f, #ffd86b);
+    border-radius: 999px;
+    transition: width 0.2s ease-out;
+  }
+
+  /* Touch Controls for iOS */
+  #touchControls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px) calc(var(--safe-left) + 16px);
+    display: none;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .dpad-zone {
+    display: flex;
+    gap: 14px;
+    pointer-events: auto;
+    padding: 6px;
+    border-radius: 26px;
+  }
+  .ctrl-btn {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.34), rgba(160,215,255,0.16) 60%, rgba(15,30,65,0.5));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 2.5px solid rgba(255,255,255,0.42);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.38), inset 0 2px 6px rgba(255,255,255,0.3);
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    transition: transform 0.06s, background 0.06s, box-shadow 0.06s;
+  }
+  .ctrl-btn.active {
+    transform: scale(0.91);
+    background: radial-gradient(circle at 35% 30%, rgba(255,230,130,0.75), rgba(232,59,75,0.58));
+    border-color: #fff3c4;
+    box-shadow: 0 2px 14px rgba(255,216,107,0.65), inset 0 2px 8px rgba(255,255,255,0.5);
+  }
+  #btnJump {
+    width: 82px;
+    height: 82px;
+    background: radial-gradient(circle at 32% 28%, rgba(255,140,150,0.55), rgba(220,45,65,0.48) 65%, rgba(110,12,28,0.62));
+    border-color: rgba(255,225,180,0.7);
+    flex-direction: column;
+    gap: 1px;
+    font-size: 24px;
+    line-height: 1;
+  }
+  #btnJump span.lbl {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  @media (max-height: 430px) {
+    .ctrl-btn { width: 62px; height: 62px; font-size: 24px; }
+    #btnJump { width: 72px; height: 72px; font-size: 21px; }
+    .dpad-zone { gap: 10px; }
+  }
+
+  /* Toast Banner */
+  #toastBanner {
+    position: fixed;
+    top: calc(var(--safe-top) + 60px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    background: linear-gradient(135deg, rgba(220,38,68,0.92), rgba(168,24,48,0.94));
+    border: 2px solid #ffd86b;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 35;
+    white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #toastBanner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Overlays / Modals */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--safe-top) + 26px) calc(var(--safe-right) + 14px) calc(var(--safe-bottom) + 14px) calc(var(--safe-left) + 14px);
+    background: radial-gradient(circle at 50% 25%, rgba(28, 52, 108, 0.72), rgba(7, 14, 34, 0.88));
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    overflow-y: auto;
+  }
+  .overlay.active { display: flex; }
+
+  .card {
+    width: min(520px, 94vw);
+    max-height: 92%;
+    overflow-y: auto;
+    background: linear-gradient(165deg, rgba(22, 38, 82, 0.94), rgba(12, 22, 52, 0.96));
+    border: 2px solid rgba(255, 224, 130, 0.55);
+    border-radius: 26px;
+    padding: 20px 18px 18px;
+    text-align: center;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+  }
+  .card h1 {
+    margin: 4px 0 6px;
+    font-size: clamp(22px, 5.2vw, 30px);
+    font-weight: 900;
+    background: linear-gradient(180deg, #fff8dc, #ffd86b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.45));
+  }
+  .card h1 .emoji {
+    -webkit-text-fill-color: initial;
+    background: none;
+  }
+  @media (max-height: 450px) {
+    .overlay {
+      padding: calc(var(--safe-top) + 14px) calc(var(--safe-right) + 10px) calc(var(--safe-bottom) + 6px) calc(var(--safe-left) + 10px);
+    }
+    .card {
+      width: min(720px, 95vw);
+      max-height: 98%;
+      padding: 8px 14px 8px;
+      border-radius: 18px;
+    }
+    .menu-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: left;
+    }
+    .hero-preview {
+      width: 60px !important;
+      height: 48px !important;
+      margin: 0 !important;
+      flex-shrink: 0;
+    }
+    .card h1 { font-size: 18px; margin: 0; }
+    .card p { font-size: 11px; margin: 2px 0 0; line-height: 1.25; }
+    .bag-row { margin: 4px 0; gap: 4px; }
+    .bag-chip { width: 23px; height: 23px; font-size: 12px; border-radius: 7px; }
+    .level-grid { gap: 5px; margin: 5px 0; }
+    .lvl-tile { padding: 4px 4px; border-radius: 10px; gap: 0px; }
+    .lvl-num { font-size: 12px; }
+    .lvl-sub { font-size: 9px; }
+    .lvl-badge { font-size: 10px; padding: 1px 6px; margin-top: 1px; }
+    .btn-row { margin-top: 6px; gap: 8px; }
+    .btn { padding: 7px 15px; font-size: 12.5px; border-radius: 11px; }
+    .tip-text { display: none; }
+  }
+  .card h2 {
+    margin: 4px 0 8px;
+    font-size: clamp(19px, 4.5vw, 25px);
+    font-weight: 900;
+    color: #ffe38f;
+  }
+  .card p {
+    margin: 6px 0 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #d9ecff;
+  }
+
+  .hero-preview {
+    width: 118px;
+    height: 96px;
+    margin: 0 auto 4px;
+    display: block;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .btn {
+    border: none;
+    border-radius: 16px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.1s, filter 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-primary {
+    background: linear-gradient(180deg, #ff5468, #d6223b);
+    border: 2px solid #ffb3be;
+    box-shadow: 0 6px 18px rgba(214,34,59,0.5);
+  }
+  .btn-gold {
+    background: linear-gradient(180deg, #ffe078, #e89c14);
+    border: 2px solid #fff5cc;
+    color: #4a1e00;
+    box-shadow: 0 6px 18px rgba(232,156,20,0.45);
+  }
+  .btn-ice {
+    background: linear-gradient(180deg, rgba(120,200,255,0.28), rgba(50,115,190,0.4));
+    border: 1.5px solid rgba(170,230,255,0.55);
+    color: #e6f6ff;
+  }
+  .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 12px; }
+
+  /* Level Grid */
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  @media (max-width: 390px) {
+    .level-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .lvl-tile {
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    padding: 9px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: transform 0.1s, border-color 0.15s;
+    position: relative;
+  }
+  .lvl-tile:active { transform: scale(0.95); }
+  .lvl-tile.unlocked {
+    background: linear-gradient(160deg, rgba(58,110,195,0.42), rgba(26,48,104,0.65));
+    border-color: rgba(168,230,255,0.6);
+  }
+  .lvl-tile.done {
+    background: linear-gradient(160deg, rgba(38,145,98,0.45), rgba(18,75,62,0.7));
+    border-color: #ffd86b;
+  }
+  .lvl-tile.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .lvl-num { font-size: 15px; font-weight: 900; color: #fff; }
+  .lvl-sub { font-size: 10px; color: #c7e2ff; line-height: 1.15; }
+  .lvl-badge {
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.3);
+    color: #ffd86b;
+  }
+
+  /* Gift Modal */
+  #giftBoxBtn {
+    width: 124px;
+    height: 124px;
+    margin: 10px auto;
+    border-radius: 26px;
+    background: radial-gradient(circle, rgba(255,216,107,0.35), rgba(255,216,107,0.05));
+    border: 2px dashed rgba(255,224,130,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 72px;
+    cursor: pointer;
+    animation: giftBounce 1.1s ease-in-out infinite;
+  }
+  @keyframes giftBounce {
+    0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+    50% { transform: translateY(-9px) rotate(3deg) scale(1.06); }
+  }
+  #revealedLetterWrap {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    animation: popIn 0.45s cubic-bezier(.22, 1.38, .44, 1);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.3) rotate(-14deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .big-ornament {
+    width: 106px;
+    height: 106px;
+    border-radius: 50%;
+    margin: 8px auto 10px;
+    background: radial-gradient(circle at 32% 28%, #fff6cc, #ffd147 45%, #d97706 100%);
+    border: 4px solid #fff8dc;
+    box-shadow: 0 0 32px rgba(255,216,107,0.85), inset 0 -6px 14px rgba(140,55,0,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 54px;
+    font-weight: 900;
+    color: #5c1f00;
+    position: relative;
+  }
+  .big-ornament::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    width: 24px;
+    height: 12px;
+    background: linear-gradient(90deg, #c9972c, #fff1a8, #c9972c);
+    border-radius: 5px 5px 2px 2px;
+  }
+
+  /* Word Puzzle */
+  .slots-row, .pool-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 12px 0;
+  }
+  .word-slot {
+    width: 44px;
+    height: 50px;
+    border-radius: 13px;
+    background: rgba(10, 22, 52, 0.8);
+    border: 2px dashed rgba(168, 230, 255, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s, border-color 0.15s;
+  }
+  .word-slot.filled {
+    background: linear-gradient(160deg, #ffe280, #f59e0b);
+    border: 2px solid #fff6d6;
+    color: #541d00;
+    box-shadow: 0 4px 12px rgba(255,209,71,0.45);
+  }
+  .word-slot.correct {
+    background: linear-gradient(160deg, #7ae582, #1ea85a);
+    border-color: #d9ffe0;
+    color: #06381b;
+    box-shadow: 0 0 18px rgba(122,229,130,0.8);
+  }
+  .pool-tile {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #ff7b89, #d6223b 65%, #8f0d22);
+    border: 2.5px solid #ffd86b;
+    color: #fff9e6;
+    font-size: 22px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.4);
+    transition: transform 0.12s, opacity 0.15s;
+  }
+  .pool-tile:active { transform: scale(0.9); }
+  .pool-tile.used {
+    opacity: 0.22;
+    transform: scale(0.84);
+    pointer-events: none;
+  }
+  .shake {
+    animation: shakeAnim 0.42s ease-in-out;
+  }
+  @keyframes shakeAnim {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  .tip-text {
+    font-size: 12px;
+    color: #9ecbff;
+    margin-top: 8px;
+  }
+  .bag-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .bag-chip {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    border: 1.5px solid rgba(255,255,255,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.4);
+  }
+  .bag-chip.got {
+    background: linear-gradient(145deg, #ffe384, #ee9b14);
+    border-color: #fff5cc;
+    color: #4f1c00;
+    box-shadow: 0 0 10px rgba(255,216,107,0.55);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- Top Festive Garland -->
+<div class="garland-strip" id="garlandStrip"></div>
+
+<!-- In-game HUD -->
+<div id="hud">
+  <div class="hud-group">
+    <div class="hud-pill" id="lvlLabel">❄️ Ур. 1/8</div>
+    <div class="hud-pill" id="heartsDisplay">❤️❤️❤️</div>
+    <div class="hud-pill">🍬 <span id="scoreDisplay">0</span></div>
+  </div>
+  <div class="hud-group">
+    <div class="hud-pill" title="Собранные буквы">
+      🎁 <div id="lettersMini"></div>
+    </div>
+    <button class="hud-btn" id="btnSound" aria-label="Звук">🔊</button>
+    <button class="hud-btn" id="btnPause" aria-label="Меню">☰</button>
+  </div>
+</div>
+
+<!-- Boss Health Bar -->
+<div id="bossBarWrap">
+  <div id="bossName">🍪 Пряничный Крош</div>
+  <div class="boss-track"><div id="bossFill"></div></div>
+</div>
+
+<!-- Toast Banner -->
+<div id="toastBanner"></div>
+
+<!-- iOS Touch Controls -->
+<div id="touchControls">
+  <div class="dpad-zone" id="dpadZone">
+    <div class="ctrl-btn" id="btnLeft" aria-label="Влево">◀</div>
+    <div class="ctrl-btn" id="btnRight" aria-label="Вправо">▶</div>
+  </div>
+  <div class="ctrl-btn" id="btnJump" aria-label="Прыжок">
+    ▲<span class="lbl">Прыжок</span>
+  </div>
+</div>
+
+<!-- Start / Level Select Overlay -->
+<div class="overlay active" id="menuOverlay">
+  <div class="card">
+    <div class="menu-header-row">
+      <canvas class="hero-preview" id="heroPreviewCanvas" width="236" height="192"></canvas>
+      <div>
+        <h1>Пушин: Новогодний Квест <span class="emoji">❄️</span></h1>
+        <p>Пройди <b>8 новогодних уровней</b>, победи праздничных боссов и забери подарки со спрятанными буквами, чтобы собрать секретное слово!</p>
+      </div>
+    </div>
+
+    <div class="bag-row" id="menuLettersBag"></div>
+
+    <div class="level-grid" id="levelGrid"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnPlayNext">🎄 Играть</button>
+      <button class="btn btn-gold" id="btnOpenPuzzle" style="display:none;">✨ Собрать слово!</button>
+      <button class="btn btn-ice btn-sm" id="btnSoundMenu">🔊 Музыка: Вкл</button>
+    </div>
+    <div class="tip-text">Управление: стрелочки ◀ ▶ и кнопка Прыжок ▲ (или клавиатура)</div>
+  </div>
+</div>
+
+<!-- Gift Unwrap Overlay -->
+<div class="overlay" id="giftOverlay">
+  <div class="card">
+    <h2 id="giftTitle">🎁 Новогодний подарок!</h2>
+    <p id="giftSub">Босс повержен! Нажми на подарочек, чтобы открыть его и узнать букву:</p>
+    <div id="giftBoxBtn" role="button" aria-label="Открыть подарок">🎁</div>
+
+    <div id="revealedLetterWrap">
+      <div class="big-ornament" id="revealedLetterChar">И</div>
+      <p id="giftRevealMsg">Ты получил(а) букву! Буквы перемешаны — собери все 8, чтобы разгадать новогоднее слово.</p>
+      <div class="bag-row" id="giftLettersBag"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnNextAfterGift">Следующий уровень ➔</button>
+        <button class="btn btn-ice" id="btnMapAfterGift">Карта уровней</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Level Failed / Pause Overlay -->
+<div class="overlay" id="stateOverlay">
+  <div class="card">
+    <h2 id="stateTitle">❄️ Пауза</h2>
+    <p id="stateDesc">Пушин греет лапки и готов к новым прыжкам!</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnStateResume">▶ Продолжить</button>
+      <button class="btn btn-gold" id="btnStateRestart">🔄 Заново</button>
+      <button class="btn btn-ice" id="btnStateMap">🗺 Уровни</button>
+    </div>
+  </div>
+</div>
+
+<!-- Final Word Assembly Puzzle Overlay -->
+<div class="overlay" id="puzzleOverlay">
+  <div class="card">
+    <h1><span class="emoji">✨</span> Собери секретное слово! <span class="emoji">✨</span></h1>
+    <p id="puzzleMsg">Все 8 новогодних подарков открыты! Нажимай на ёлочные шарики с буквами в правильном порядке, чтобы составить слово:</p>
+
+    <div class="slots-row" id="puzzleSlots"></div>
+    <div class="pool-row" id="puzzlePool"></div>
+
+    <div class="btn-row" id="puzzleActions">
+      <button class="btn btn-ice btn-sm" id="btnPuzzleClear">↺ Очистить</button>
+      <button class="btn btn-ice btn-sm" id="btnPuzzleHint">💡 Подсказка</button>
+      <button class="btn btn-ice btn-sm" id="btnPuzzleBack">🗺 Карта</button>
+    </div>
+
+    <div id="victoryBlock" style="display:none; margin-top: 12px;">
+      <h2 style="color:#7ae582; font-size:24px;">🎆 УРА! Слово: СНЕЖИНКА! ❄️</h2>
+      <p style="color:#fff4cc; font-size:15px;">Пушин в новогодней шапочке поздравляет тебя с Новым Годом! Пусть сбудутся самые волшебные мечты! 🎄✨</p>
+      <div class="btn-row">
+        <button class="btn btn-gold" id="btnReplayAll">🎄 К карте уровней</button>
+        <button class="btn btn-ice btn-sm" id="btnResetProgress">Сбросить прогресс</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Polyfill ctx.roundRect for older iOS Safari (< 15.4)
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
+      const r = Array.isArray(radii) ? radii[0] : (radii || 0);
+      const rr = Math.min(r, w / 2, h / 2);
+      this.moveTo(x + rr, y);
+      this.arcTo(x + w, y, x + w, y + h, rr);
+      this.arcTo(x + w, y + h, x, y + h, rr);
+      this.arcTo(x, y + h, x, y, rr);
+      this.arcTo(x, y, x + w, y, rr);
+      this.closePath();
+      return this;
+    };
+  }
+
+  // =========================================================================
+  // 1. EMBEDDED PUSHEEN SPRITE (Transparent PNG processed from user's photo)
+  // =========================================================================
+  const PUSHEEN_DATA_URI = "data:image/png;base64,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";
+  const pusheenImg = new Image();
+  let pusheenLoaded = false;
+  pusheenImg.onload = () => { pusheenLoaded = true; drawHeroPreview(); };
+  pusheenImg.src = PUSHEEN_DATA_URI;
+
+  // Build top garland lights
+  const garlandStrip = document.getElementById('garlandStrip');
+  for (let i = 0; i < 24; i++) {
+    const b = document.createElement('div');
+    b.className = 'bulb';
+    garlandStrip.appendChild(b);
+  }
+
+  // =========================================================================
+  // 2. AUDIO ENGINE (iOS-safe Web Audio API festive synthesizer)
+  // =========================================================================
+  class FestiveAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.bgmTimer = null;
+      this.bgmStep = 0;
+      this.inGame = false;
+      // Cozy winter melody (frequencies in Hz, 0 = rest)
+      this.melody = [
+        659.25, 659.25, 659.25, 0,
+        659.25, 659.25, 659.25, 0,
+        659.25, 783.99, 523.25, 587.33,
+        659.25, 0, 0, 0,
+        698.46, 698.46, 698.46, 698.46,
+        698.46, 659.25, 659.25, 659.25,
+        659.25, 587.33, 587.33, 659.25,
+        587.33, 0, 783.99, 0,
+        523.25, 659.25, 783.99, 1046.5,
+        880.00, 783.99, 659.25, 587.33,
+        659.25, 523.25, 587.33, 493.88,
+        523.25, 0, 392.00, 0
+      ];
+      this.bass = [
+        261.63, 0, 196.00, 0, 261.63, 0, 196.00, 0,
+        261.63, 0, 196.00, 0, 261.63, 0, 261.63, 0,
+        174.61, 0, 261.63, 0, 261.63, 0, 196.00, 0,
+        293.66, 0, 196.00, 0, 196.00, 0, 196.00, 0,
+        261.63, 0, 196.00, 0, 174.61, 0, 261.63, 0,
+        220.00, 0, 196.00, 0, 261.63, 0, 196.00, 0
+      ];
+    }
+
+    unlock() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      if (this.enabled && !this.bgmTimer) this.startBgm();
+    }
+
+    toggle() {
+      this.enabled = !this.enabled;
+      if (!this.enabled) {
+        this.stopBgm();
+      } else {
+        this.unlock();
+        this.startBgm();
+      }
+      return this.enabled;
+    }
+
+    playTone(freq, dur, type = 'triangle', vol = 0.08, slideTo = null) {
+      if (!this.enabled || !this.ctx || freq <= 0) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (e) {}
+    }
+
+    startBgm() {
+      if (this.bgmTimer) return;
+      this.bgmTimer = setInterval(() => {
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+        const i = this.bgmStep % this.melody.length;
+        const f = this.melody[i];
+        const b = this.bass[i];
+        if (f > 0) this.playTone(f, 0.2, 'triangle', this.inGame ? 0.032 : 0.022);
+        if (b > 0) this.playTone(b, 0.24, 'sine', this.inGame ? 0.025 : 0.018);
+        this.bgmStep++;
+      }, 220);
+    }
+
+    stopBgm() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+    }
+
+    sfxJump() { this.playTone(340, 0.16, 'sine', 0.11, 690); }
+    sfxSpring() { this.playTone(280, 0.28, 'triangle', 0.13, 980); }
+    sfxCoin() {
+      this.playTone(987.77, 0.08, 'sine', 0.09);
+      setTimeout(() => this.playTone(1318.5, 0.14, 'sine', 0.09), 60);
+    }
+    sfxStomp() {
+      this.playTone(260, 0.12, 'square', 0.08, 120);
+      setTimeout(() => this.playTone(520, 0.1, 'triangle', 0.08, 720), 45);
+    }
+    sfxBossHit() {
+      this.playTone(180, 0.2, 'sawtooth', 0.1, 90);
+      setTimeout(() => this.playTone(620, 0.15, 'triangle', 0.1, 880), 60);
+    }
+    sfxHurt() {
+      this.playTone(300, 0.18, 'sawtooth', 0.1, 110);
+      setTimeout(() => this.playTone(190, 0.2, 'sawtooth', 0.09, 85), 90);
+    }
+    sfxBlock() {
+      this.playTone(440, 0.08, 'square', 0.07, 660);
+      setTimeout(() => this.playTone(880, 0.15, 'triangle', 0.09), 70);
+    }
+    sfxFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      const times = [0, 110, 220, 340, 500, 620];
+      notes.forEach((n, idx) => setTimeout(() => this.playTone(n, 0.26, 'triangle', 0.12), times[idx]));
+    }
+    sfxClick() { this.playTone(720, 0.06, 'sine', 0.07, 900); }
+    sfxError() { this.playTone(220, 0.18, 'sawtooth', 0.08, 160); }
+  }
+  const audio = new FestiveAudio();
+
+  // =========================================================================
+  // 3. GAME CONSTANTS, LETTERS ("СНЕЖИНКА" SCRAMBLED) & PROGRESS STORAGE
+  // =========================================================================
+  const TARGET_WORD = "СНЕЖИНКА";
+  // Scrambled letters across 8 levels (multiset matches С,Н,Е,Ж,И,Н,К,А)
+  const LEVEL_LETTERS = ["И", "Н", "К", "С", "А", "Ж", "Е", "Н"];
+  const STORAGE_KEY = "pusheen_ny_mario_v1";
+
+  let progress = {
+    unlocked: 1, // 1..8
+    completed: [], // array of level indices 0..7
+    bestScore: 0,
+    solved: false
+  };
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.unlocked === 'number') {
+          progress.unlocked = Math.max(1, Math.min(8, parsed.unlocked));
+          progress.completed = Array.isArray(parsed.completed) ? parsed.completed : [];
+          progress.bestScore = parsed.bestScore || 0;
+          progress.solved = !!parsed.solved;
+        }
+      }
+    } catch (e) {}
+  }
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+  }
+  loadProgress();
+
+  // =========================================================================
+  // 4. LEVEL DEFINITIONS (8 PROGRESSIVE LEVELS + 8 CREATIVE NEW YEAR BOSSES)
+  // =========================================================================
+  const GROUND_Y = 380;
+
+  function makeLevelConfigs() {
+    // Helper to build clean level blueprints with guaranteed jumpable gaps (max gap <= 145, max step <= 90)
+    return [
+      // LEVEL 1: Very Easy — Снежная опушка — Босс: Пряничный Крош
+      {
+        id: 0,
+        name: "Снежная опушка",
+        diff: "Очень лёгкий",
+        letter: LEVEL_LETTERS[0], // И
+        skyTop: "#0a1636", skyBot: "#214478",
+        aurora: ["rgba(80,255,190,0.22)", "rgba(110,190,255,0.18)"],
+        groundColor: "#2c4c7a", snowColor: "#f2f9ff",
+        bossType: "gingerbread",
+        bossName: "🍪 Пряничный Крош",
+        bossHp: 3,
+        bossIntro: "Босс: Пряничный Крош! Прыгай ему на голову!",
+        arenaX: 1620, arenaW: 540,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 620, h: 120, type: "snow" },
+          { x: 250, y: 295, w: 120, h: 22, type: "snow" },
+          { x: 460, y: 265, w: 42, h: 42, type: "qblock", item: "candy" },
+          { x: 710, y: GROUND_Y, w: 420, h: 120, type: "snow" },
+          { x: 850, y: 290, w: 130, h: 22, type: "snow" },
+          { x: 894, y: 188, w: 42, h: 42, type: "qblock", item: "heart" },
+          { x: 1220, y: GROUND_Y, w: 330, h: 120, type: "snow" },
+          { x: 1320, y: 295, w: 120, h: 22, type: "snow" },
+          // Boss Arena
+          { x: 1600, y: GROUND_Y, w: 600, h: 120, type: "snow" },
+          { x: 1710, y: 285, w: 110, h: 20, type: "snow" },
+          { x: 1960, y: 285, w: 110, h: 20, type: "snow" }
+        ],
+        enemies: [
+          { type: "cookie", x: 440, y: GROUND_Y - 32, minX: 280, maxX: 590 },
+          { type: "cookie", x: 920, y: GROUND_Y - 32, minX: 740, maxX: 1090 },
+          { type: "cookie", x: 1380, y: GROUND_Y - 32, minX: 1240, maxX: 1510 }
+        ],
+        springs: [],
+        icicles: [],
+        checkpointX: 1280,
+        coins: [
+          [280,255],[315,255],[350,255],[665,310],[875,260],[915,260],[955,260],
+          [1175,310],[1350,255],[1390,255]
+        ]
+      },
+
+      // LEVEL 2: Easy — Мандариновая аллея — Босс: Король Мандарин
+      {
+        id: 1,
+        name: "Мандариновая аллея",
+        diff: "Лёгкий",
+        letter: LEVEL_LETTERS[1], // Н
+        skyTop: "#141236", skyBot: "#3b2868",
+        aurora: ["rgba(255,175,75,0.22)", "rgba(255,105,130,0.16)"],
+        groundColor: "#42326e", snowColor: "#fff4eb",
+        bossType: "tangerine",
+        bossName: "🍊 Король Мандарин",
+        bossHp: 3,
+        bossIntro: "Босс: Король Мандарин! Уворачивайся и прыгай сверху!",
+        arenaX: 1920, arenaW: 560,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 500, h: 120, type: "snow" },
+          { x: 260, y: 295, w: 110, h: 22, type: "snow" },
+          { x: 595, y: GROUND_Y, w: 360, h: 120, type: "snow" },
+          { x: 700, y: 280, w: 42, h: 42, type: "qblock", item: "candy" },
+          { x: 770, y: 220, w: 140, h: 22, type: "snow" },
+          { x: 1050, y: GROUND_Y, w: 320, h: 120, type: "snow" },
+          { x: 1180, y: 240, w: 130, h: 22, type: "snow" },
+          { x: 1465, y: GROUND_Y, w: 360, h: 120, type: "snow" },
+          { x: 1580, y: 285, w: 42, h: 42, type: "qblock", item: "heart" },
+          // Boss Arena
+          { x: 1900, y: GROUND_Y, w: 620, h: 120, type: "snow" },
+          { x: 2010, y: 280, w: 115, h: 20, type: "snow" },
+          { x: 2270, y: 280, w: 115, h: 20, type: "snow" }
+        ],
+        enemies: [
+          { type: "cookie", x: 350, y: GROUND_Y - 32, minX: 220, maxX: 470 },
+          { type: "snowball", x: 780, y: GROUND_Y - 30, minX: 615, maxX: 930 },
+          { type: "cookie", x: 1210, y: GROUND_Y - 32, minX: 1070, maxX: 1340 },
+          { type: "snowball", x: 1680, y: GROUND_Y - 30, minX: 1485, maxX: 1800 }
+        ],
+        springs: [
+          { x: 1090, y: GROUND_Y - 22 },
+          { x: 1940, y: GROUND_Y - 22 }
+        ],
+        icicles: [],
+        checkpointX: 1520,
+        coins: [
+          [290,255],[330,255],[548,305],[800,180],[840,180],[880,180],
+          [1100,260],[1210,195],[1255,195],[1415,305],[1720,335]
+        ]
+      },
+
+      // LEVEL 3: Medium-Easy — Конфетный мост — Босс: Снеговик-Жонглёр
+      {
+        id: 2,
+        name: "Конфетный мост",
+        diff: "Легко-средний",
+        letter: LEVEL_LETTERS[2], // К
+        skyTop: "#0f273c", skyBot: "#24577a",
+        aurora: ["rgba(100,245,255,0.22)", "rgba(255,120,180,0.18)"],
+        groundColor: "#8c2b43", snowColor: "#fff0f4",
+        bossType: "snowman",
+        bossName: "⛄ Снеговик-Жонглёр",
+        bossHp: 4,
+        bossIntro: "Босс: Снеговик-Жонглёр! Прыгай через снежки и бей сверху!",
+        arenaX: 2200, arenaW: 580,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 460, h: 120, type: "candy" },
+          { x: 560, y: 340, w: 140, h: 24, type: "moving", dx: 110, dy: 0, speed: 1.5 },
+          { x: 860, y: GROUND_Y, w: 360, h: 120, type: "candy" },
+          { x: 960, y: 280, w: 42, h: 42, type: "qblock", item: "candy" },
+          { x: 1320, y: 315, w: 120, h: 24, type: "candy" },
+          { x: 1530, y: 265, w: 130, h: 24, type: "moving", dx: 0, dy: 70, speed: 1.7 },
+          { x: 1750, y: GROUND_Y, w: 360, h: 120, type: "candy" },
+          { x: 1920, y: 285, w: 42, h: 42, type: "qblock", item: "heart" },
+          // Boss Arena
+          { x: 2180, y: GROUND_Y, w: 620, h: 120, type: "candy" },
+          { x: 2290, y: 280, w: 110, h: 20, type: "candy" },
+          { x: 2560, y: 280, w: 110, h: 20, type: "candy" }
+        ],
+        enemies: [
+          { type: "cookie", x: 310, y: GROUND_Y - 32, minX: 180, maxX: 430 },
+          { type: "gift_hop", x: 1060, y: GROUND_Y - 34, minX: 880, maxX: 1190 },
+          { type: "snowball", x: 1980, y: GROUND_Y - 30, minX: 1780, maxX: 2080 }
+        ],
+        springs: [
+          { x: 1160, y: GROUND_Y - 22 },
+          { x: 2465, y: GROUND_Y - 22 }
+        ],
+        icicles: [],
+        checkpointX: 1810,
+        coins: [
+          [620,290],[670,290],[920,330],[1020,330],[1355,270],[1395,270],
+          [1580,205],[1840,330],[1880,330]
+        ]
+      },
+
+      // LEVEL 4: Medium — Пряничная фабрика — Босс: Барон Капкейк
+      {
+        id: 3,
+        name: "Пряничная фабрика",
+        diff: "Средний",
+        letter: LEVEL_LETTERS[3], // С
+        skyTop: "#1f1129", skyBot: "#572848",
+        aurora: ["rgba(255,150,210,0.22)", "rgba(255,220,120,0.18)"],
+        groundColor: "#6e3b28", snowColor: "#ffe9f0",
+        bossType: "cupcake",
+        bossName: "🧁 Барон Капкейк",
+        bossHp: 4,
+        bossIntro: "Босс: Барон Капкейк! Берегись зефирных бомб!",
+        arenaX: 2380, arenaW: 580,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 430, h: 120, type: "snow" },
+          { x: 525, y: 345, w: 115, h: 24, type: "crumble" },
+          { x: 730, y: 310, w: 115, h: 24, type: "crumble" },
+          { x: 935, y: GROUND_Y, w: 380, h: 120, type: "snow" },
+          { x: 1040, y: 275, w: 42, h: 42, type: "qblock", item: "heart" },
+          { x: 1130, y: 245, w: 140, h: 22, type: "snow" },
+          { x: 1410, y: 330, w: 125, h: 24, type: "moving", dx: 120, dy: 0, speed: 1.8 },
+          { x: 1700, y: 300, w: 110, h: 24, type: "crumble" },
+          { x: 1900, y: GROUND_Y, w: 380, h: 120, type: "snow" },
+          { x: 2080, y: 280, w: 42, h: 42, type: "qblock", item: "heart" },
+          // Boss Arena
+          { x: 2360, y: GROUND_Y, w: 620, h: 120, type: "snow" },
+          { x: 2470, y: 280, w: 115, h: 20, type: "candy" },
+          { x: 2740, y: 280, w: 115, h: 20, type: "candy" }
+        ],
+        enemies: [
+          { type: "cookie", x: 300, y: GROUND_Y - 32, minX: 160, maxX: 400 },
+          { type: "gift_hop", x: 1080, y: GROUND_Y - 34, minX: 960, maxX: 1290 },
+          { type: "cookie", x: 1180, y: 213, minX: 1135, maxX: 1250 },
+          { type: "gift_hop", x: 2140, y: GROUND_Y - 34, minX: 1940, maxX: 2250 }
+        ],
+        springs: [
+          { x: 970, y: GROUND_Y - 22 },
+          { x: 2635, y: GROUND_Y - 22 }
+        ],
+        icicles: [],
+        checkpointX: 1950,
+        coins: [
+          [565,300],[770,265],[1165,200],[1210,200],[1470,275],[1520,275],
+          [1745,255],[2000,330],[2045,330]
+        ]
+      },
+
+      // LEVEL 5: Medium-Hard — Ледяная пещера — Босс: Кристальный Сосульник
+      {
+        id: 4,
+        name: "Ледяная пещера",
+        diff: "Средне-сложный",
+        letter: LEVEL_LETTERS[4], // А
+        skyTop: "#061526", skyBot: "#124269",
+        aurora: ["rgba(65,245,255,0.28)", "rgba(120,160,255,0.22)"],
+        groundColor: "#1d5b85", snowColor: "#d9f6ff",
+        bossType: "icicle_golem",
+        bossName: "🧊 Кристальный Сосульник",
+        bossHp: 4,
+        bossIntro: "Босс: Кристальный Сосульник! Жди пока он опустится и прыгай сверху!",
+        arenaX: 2520, arenaW: 580,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 460, h: 120, type: "ice" },
+          { x: 560, y: 340, w: 220, h: 26, type: "ice" },
+          { x: 885, y: GROUND_Y, w: 360, h: 120, type: "ice" },
+          { x: 1020, y: 280, w: 42, h: 42, type: "qblock", item: "candy" },
+          { x: 1345, y: 325, w: 120, h: 24, type: "crumble" },
+          { x: 1565, y: 290, w: 140, h: 24, type: "moving", dx: 120, dy: 0, speed: 2.0 },
+          { x: 1890, y: GROUND_Y, w: 520, h: 120, type: "ice" },
+          { x: 2050, y: 275, w: 42, h: 42, type: "qblock", item: "heart" },
+          // Boss Arena
+          { x: 2500, y: GROUND_Y, w: 620, h: 120, type: "ice" },
+          { x: 2610, y: 280, w: 115, h: 20, type: "ice" },
+          { x: 2880, y: 280, w: 115, h: 20, type: "ice" }
+        ],
+        enemies: [
+          { type: "snowball", x: 320, y: GROUND_Y - 30, minX: 160, maxX: 430 },
+          { type: "wisp", x: 760, y: 240, minX: 620, maxX: 900 },
+          { type: "snowball", x: 1100, y: GROUND_Y - 30, minX: 910, maxX: 1220 },
+          { type: "wisp", x: 2150, y: 250, minX: 1960, maxX: 2300 }
+        ],
+        springs: [
+          { x: 2365, y: GROUND_Y - 22 },
+          { x: 2780, y: GROUND_Y - 22 }
+        ],
+        icicles: [
+          { x: 640, y: 40 }, { x: 960, y: 40 }, { x: 1160, y: 40 },
+          { x: 2020, y: 40 }, { x: 2220, y: 40 }
+        ],
+        checkpointX: 1940,
+        coins: [
+          [620,295],[680,295],[740,295],[1080,330],[1385,280],[1620,240],
+          [1980,330],[2150,330],[2410,270]
+        ]
+      },
+
+      // LEVEL 6: Hard — Часовая башня 23:55 — Босс: Тик-Так Щелкунчик
+      {
+        id: 5,
+        name: "Часовая башня",
+        diff: "Сложный",
+        letter: LEVEL_LETTERS[5], // Ж
+        skyTop: "#130b2b", skyBot: "#39225e",
+        aurora: ["rgba(255,215,95,0.22)", "rgba(175,115,255,0.22)"],
+        groundColor: "#4f326b", snowColor: "#fff4d9",
+        bossType: "nutcracker",
+        bossName: "🥁 Тик-Так Щелкунчик",
+        bossHp: 5,
+        bossIntro: "Босс: Тик-Так Щелкунчик! Перепрыгивай звонкие волны!",
+        arenaX: 2660, arenaW: 600,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 380, h: 120, type: "snow" },
+          { x: 470, y: 315, w: 120, h: 24, type: "snow" },
+          { x: 685, y: 240, w: 125, h: 24, type: "crumble" },
+          { x: 905, y: 315, w: 150, h: 24, type: "moving", dx: 125, dy: 0, speed: 2.1 },
+          { x: 1245, y: GROUND_Y, w: 360, h: 120, type: "snow" },
+          { x: 1390, y: 280, w: 42, h: 42, type: "qblock", item: "heart" },
+          { x: 1705, y: 310, w: 110, h: 24, type: "crumble" },
+          { x: 1910, y: 240, w: 125, h: 24, type: "moving", dx: 0, dy: 85, speed: 2.0 },
+          { x: 2135, y: GROUND_Y, w: 420, h: 120, type: "snow" },
+          { x: 2340, y: 280, w: 42, h: 42, type: "qblock", item: "heart" },
+          // Boss Arena
+          { x: 2640, y: GROUND_Y, w: 640, h: 120, type: "snow" },
+          { x: 2740, y: 275, w: 120, h: 20, type: "candy" },
+          { x: 3040, y: 275, w: 120, h: 20, type: "candy" },
+          { x: 2890, y: 200, w: 110, h: 20, type: "candy" }
+        ],
+        enemies: [
+          { type: "gift_hop", x: 260, y: GROUND_Y - 34, minX: 140, maxX: 350 },
+          { type: "wisp", x: 740, y: 175, minX: 600, maxX: 880 },
+          { type: "cookie", x: 1360, y: GROUND_Y - 32, minX: 1265, maxX: 1580 },
+          { type: "gift_hop", x: 1480, y: GROUND_Y - 34, minX: 1280, maxX: 1580 },
+          { type: "snowball", x: 2320, y: GROUND_Y - 30, minX: 2160, maxX: 2520 }
+        ],
+        springs: [
+          { x: 330, y: GROUND_Y - 22 },
+          { x: 1545, y: GROUND_Y - 22 },
+          { x: 2925, y: GROUND_Y - 22 }
+        ],
+        icicles: [
+          { x: 1330, y: 40 }, { x: 2260, y: 40 }
+        ],
+        checkpointX: 2190,
+        coins: [
+          [515,270],[730,195],[980,260],[1310,330],[1745,265],[1960,180],
+          [2240,330],[2440,330]
+        ]
+      },
+
+      // LEVEL 7: Very Hard — Гирляндные крыши — Босс: Безумная Ёлка-Диско
+      {
+        id: 6,
+        name: "Гирляндные крыши",
+        diff: "Очень сложный",
+        letter: LEVEL_LETTERS[6], // Е
+        skyTop: "#1a0b26", skyBot: "#4f1a3e",
+        aurora: ["rgba(255,90,135,0.24)", "rgba(90,255,165,0.2)"],
+        groundColor: "#7a2538", snowColor: "#fff2f5",
+        bossType: "tree",
+        bossName: "🎄 Безумная Ёлка-Диско",
+        bossHp: 5,
+        bossIntro: "Босс: Безумная Ёлка-Диско! Берегись шариков-бомб!",
+        arenaX: 2800, arenaW: 620,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 360, h: 120, type: "ice" },
+          { x: 465, y: 330, w: 120, h: 24, type: "crumble" },
+          { x: 685, y: 280, w: 135, h: 24, type: "ice" },
+          { x: 925, y: 330, w: 130, h: 24, type: "moving", dx: 135, dy: 0, speed: 2.3 },
+          { x: 1280, y: GROUND_Y, w: 340, h: 120, type: "snow" },
+          { x: 1410, y: 275, w: 42, h: 42, type: "qblock", item: "heart" },
+          { x: 1720, y: 320, w: 110, h: 24, type: "crumble" },
+          { x: 1930, y: 265, w: 110, h: 24, type: "crumble" },
+          { x: 2140, y: 315, w: 130, h: 24, type: "moving", dx: 0, dy: 80, speed: 2.2 },
+          { x: 2365, y: GROUND_Y, w: 340, h: 120, type: "snow" },
+          { x: 2530, y: 280, w: 42, h: 42, type: "qblock", item: "heart" },
+          // Boss Arena
+          { x: 2780, y: GROUND_Y, w: 660, h: 120, type: "snow" },
+          { x: 2890, y: 275, w: 120, h: 20, type: "candy" },
+          { x: 3200, y: 275, w: 120, h: 20, type: "candy" }
+        ],
+        enemies: [
+          { type: "snowball", x: 240, y: GROUND_Y - 30, minX: 130, maxX: 340 },
+          { type: "wisp", x: 750, y: 205, minX: 640, maxX: 890 },
+          { type: "gift_hop", x: 1450, y: GROUND_Y - 34, minX: 1300, maxX: 1590 },
+          { type: "wisp", x: 1850, y: 210, minX: 1700, maxX: 2040 },
+          { type: "cookie", x: 2540, y: GROUND_Y - 32, minX: 2390, maxX: 2680 }
+        ],
+        springs: [
+          { x: 1565, y: GROUND_Y - 22 },
+          { x: 3085, y: GROUND_Y - 22 }
+        ],
+        icicles: [
+          { x: 740, y: 40 }, { x: 1360, y: 40 }, { x: 2470, y: 40 }
+        ],
+        checkpointX: 2410,
+        coins: [
+          [510,285],[740,235],[1000,275],[1350,330],[1765,275],[1975,220],
+          [2200,245],[2480,330]
+        ]
+      },
+
+      // LEVEL 8: Grand Finale — Дворец Северного Сияния — Босс: Снежный Король Морозко
+      {
+        id: 7,
+        name: "Дворец Сияния",
+        diff: "Финал!",
+        letter: LEVEL_LETTERS[7], // Н
+        skyTop: "#050f24", skyBot: "#123d5e",
+        aurora: ["rgba(70,255,195,0.32)", "rgba(215,105,255,0.26)"],
+        groundColor: "#214b7a", snowColor: "#e6faff",
+        bossType: "frost_king",
+        bossName: "👑 Снежный Король Морозко",
+        bossHp: 6,
+        bossIntro: "ФИНАЛЬНЫЙ БОСС: Снежный Король Морозко! Покажи ему всё!",
+        arenaX: 2940, arenaW: 640,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 350, h: 120, type: "ice" },
+          { x: 455, y: 335, w: 115, h: 24, type: "crumble" },
+          { x: 670, y: 280, w: 130, h: 24, type: "moving", dx: 130, dy: 0, speed: 2.3 },
+          { x: 1020, y: 315, w: 140, h: 24, type: "ice" },
+          { x: 1265, y: GROUND_Y, w: 360, h: 120, type: "ice" },
+          { x: 1410, y: 275, w: 42, h: 42, type: "qblock", item: "heart" },
+          { x: 1725, y: 310, w: 110, h: 24, type: "crumble" },
+          { x: 1935, y: 255, w: 125, h: 24, type: "moving", dx: 120, dy: 0, speed: 2.4 },
+          { x: 2270, y: 300, w: 110, h: 24, type: "crumble" },
+          { x: 2480, y: GROUND_Y, w: 360, h: 120, type: "snow" },
+          { x: 2630, y: 275, w: 42, h: 42, type: "qblock", item: "heart" },
+          // Grand Finale Boss Arena
+          { x: 2920, y: GROUND_Y, w: 680, h: 120, type: "ice" },
+          { x: 3030, y: 275, w: 120, h: 20, type: "snow" },
+          { x: 3360, y: 275, w: 120, h: 20, type: "snow" },
+          { x: 3195, y: 195, w: 120, h: 20, type: "candy" }
+        ],
+        enemies: [
+          { type: "snowball", x: 230, y: GROUND_Y - 30, minX: 120, maxX: 330 },
+          { type: "wisp", x: 1090, y: 230, minX: 960, maxX: 1210 },
+          { type: "gift_hop", x: 1430, y: GROUND_Y - 34, minX: 1290, maxX: 1590 },
+          { type: "wisp", x: 1850, y: 210, minX: 1720, maxX: 2020 },
+          { type: "snowball", x: 2650, y: GROUND_Y - 30, minX: 2510, maxX: 2810 }
+        ],
+        springs: [
+          { x: 1565, y: GROUND_Y - 22 },
+          { x: 2780, y: GROUND_Y - 22 },
+          { x: 3235, y: GROUND_Y - 22 }
+        ],
+        icicles: [
+          { x: 1070, y: 40 }, { x: 1360, y: 40 }, { x: 1520, y: 40 },
+          { x: 2580, y: 40 }
+        ],
+        checkpointX: 2530,
+        coins: [
+          [500,290],[740,230],[1070,270],[1350,330],[1765,265],[2010,205],
+          [2315,255],[2570,330],[2720,330]
+        ]
+      }
+    ];
+  }
+  const LEVELS = makeLevelConfigs();
+
+  // =========================================================================
+  // 5. CANVAS, INPUT (MULTI-TOUCH iOS + KEYBOARD), AND GAME STATE
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const VIRTUAL_H = 450;
+  let viewW = 800;
+  let viewH = VIRTUAL_H;
+  let scale = 1;
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const cssW = window.innerWidth;
+    const cssH = window.innerHeight;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    scale = cssH / VIRTUAL_H;
+    viewH = VIRTUAL_H;
+    viewW = cssW / scale;
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+  resizeCanvas();
+
+  // Input state
+  const input = {
+    left: false,
+    right: false,
+    jumpHeld: false,
+    jumpBuffer: 0
+  };
+  const keys = {};
+
+  function triggerJumpPress() {
+    audio.unlock();
+    if (!input.jumpHeld) {
+      input.jumpBuffer = 0.14;
+    }
+    input.jumpHeld = true;
+  }
+  function triggerJumpRelease() {
+    input.jumpHeld = false;
+  }
+
+  // Keyboard support
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowLeft','ArrowRight','ArrowUp','Space','KeyA','KeyD','KeyW','KeyZ'].includes(e.code)) {
+      e.preventDefault();
+    }
+    audio.unlock();
+    keys[e.code] = true;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+    if (e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'KeyW' || e.code === 'KeyZ') {
+      triggerJumpPress();
+    }
+    if (e.code === 'Escape' && gameState === 'playing') togglePause();
+  }, { passive: false });
+
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = !!(keys.ArrowLeft || keys.KeyA);
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = !!(keys.ArrowRight || keys.KeyD);
+    if (e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'KeyW' || e.code === 'KeyZ') {
+      if (!(keys.ArrowUp || keys.Space || keys.KeyW || keys.KeyZ)) triggerJumpRelease();
+    }
+  });
+
+  // Multi-touch iOS controls (supports sliding left thumb between ◀ and ▶ while right thumb jumps!)
+  const dpadZone = document.getElementById('dpadZone');
+  const btnLeft = document.getElementById('btnLeft');
+  const btnRight = document.getElementById('btnRight');
+  const btnJump = document.getElementById('btnJump');
+
+  let dpadTouchId = null;
+  let jumpTouchId = null;
+
+  function updateDpadFromClientX(clientX) {
+    const rL = btnLeft.getBoundingClientRect();
+    const rR = btnRight.getBoundingClientRect();
+    const mid = (rL.right + rR.left) * 0.5;
+    if (clientX < mid) {
+      input.left = true;
+      input.right = false;
+      btnLeft.classList.add('active');
+      btnRight.classList.remove('active');
+    } else {
+      input.left = false;
+      input.right = true;
+      btnRight.classList.add('active');
+      btnLeft.classList.remove('active');
+    }
+  }
+  function clearDpad() {
+    dpadTouchId = null;
+    input.left = !!(keys.ArrowLeft || keys.KeyA);
+    input.right = !!(keys.ArrowRight || keys.KeyD);
+    btnLeft.classList.remove('active');
+    btnRight.classList.remove('active');
+  }
+
+  dpadZone.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    audio.unlock();
+    const t = e.changedTouches[0];
+    dpadTouchId = t.identifier;
+    updateDpadFromClientX(t.clientX);
+  }, { passive: false });
+
+  dpadZone.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      if (t.identifier === dpadTouchId) updateDpadFromClientX(t.clientX);
+    }
+  }, { passive: false });
+
+  const endDpad = (e) => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      if (t.identifier === dpadTouchId) clearDpad();
+    }
+  };
+  dpadZone.addEventListener('touchend', endDpad, { passive: false });
+  dpadZone.addEventListener('touchcancel', endDpad, { passive: false });
+
+  btnJump.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    jumpTouchId = t.identifier;
+    btnJump.classList.add('active');
+    triggerJumpPress();
+  }, { passive: false });
+
+  const endJump = (e) => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      if (t.identifier === jumpTouchId) {
+        jumpTouchId = null;
+        btnJump.classList.remove('active');
+        triggerJumpRelease();
+      }
+    }
+  };
+  btnJump.addEventListener('touchend', endJump, { passive: false });
+  btnJump.addEventListener('touchcancel', endJump, { passive: false });
+
+  // Mouse fallback for desktop click testing on buttons
+  btnLeft.addEventListener('mousedown', (e) => { e.preventDefault(); audio.unlock(); input.left = true; btnLeft.classList.add('active'); });
+  btnRight.addEventListener('mousedown', (e) => { e.preventDefault(); audio.unlock(); input.right = true; btnRight.classList.add('active'); });
+  btnJump.addEventListener('mousedown', (e) => { e.preventDefault(); btnJump.classList.add('active'); triggerJumpPress(); });
+  window.addEventListener('mouseup', () => {
+    if (dpadTouchId === null) {
+      input.left = !!(keys.ArrowLeft || keys.KeyA);
+      input.right = !!(keys.ArrowRight || keys.KeyD);
+      btnLeft.classList.remove('active');
+      btnRight.classList.remove('active');
+    }
+    if (jumpTouchId === null) {
+      btnJump.classList.remove('active');
+      triggerJumpRelease();
+    }
+  });
+
+  // =========================================================================
+  // 6. RUNTIME LEVEL ENTITIES & PHYSICS
+  // =========================================================================
+  let gameState = 'menu'; // menu | playing | paused | gift | dead | puzzle
+  let currentLevelIdx = 0;
+  let score = 0;
+  let timeSec = 0;
+  let cameraX = 0;
+  let shakeTimer = 0;
+  let shakeMag = 0;
+
+  let player = null;
+  let platforms = [];
+  let enemies = [];
+  let projectiles = [];
+  let coins = [];
+  let springs = [];
+  let icicles = [];
+  let particles = [];
+  let fireworks = [];
+  let boss = null;
+  let bossActive = false;
+  let giftDrop = null;
+  let checkpointReached = false;
+  let levelCfg = LEVELS[0];
+
+  // Ambient falling snowflakes
+  const bgSnow = [];
+  for (let i = 0; i < 85; i++) {
+    bgSnow.push({
+      x: Math.random() * 1400,
+      y: Math.random() * VIRTUAL_H,
+      r: 1.2 + Math.random() * 3.2,
+      vy: 18 + Math.random() * 38,
+      vx: -12 + Math.random() * 24,
+      phase: Math.random() * Math.PI * 2,
+      layer: Math.random() < 0.45 ? 0.45 : 0.9
+    });
+  }
+  const bgStars = [];
+  for (let i = 0; i < 75; i++) {
+    bgStars.push({
+      x: Math.random() * 1600,
+      y: 12 + Math.random() * 210,
+      r: 0.8 + Math.random() * 1.9,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function showToast(msg, duration = 2600) {
+    const el = document.getElementById('toastBanner');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), duration);
+  }
+
+  function spawnParticles(x, y, color, count = 10, speed = 150, grav = 380) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (0.3 + Math.random() * 0.85) * speed;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        r: 2.5 + Math.random() * 3.5,
+        color,
+        life: 0.45 + Math.random() * 0.45,
+        maxLife: 0.9,
+        grav
+      });
+    }
+  }
+
+  function spawnFirework(x, y) {
+    const colors = ['#ff5964', '#ffd166', '#4cc9f0', '#7ae582', '#ff8fab', '#fff3b0'];
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    for (let i = 0; i < 24; i++) {
+      const ang = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.12;
+      const spd = 70 + Math.random() * 130;
+      fireworks.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        color: c,
+        life: 0.7 + Math.random() * 0.5,
+        maxLife: 1.2
+      });
+    }
+  }
+
+  function createPlayer(x, y) {
+    return {
+      x, y,
+      w: 44, h: 34,
+      vx: 0, vy: 0,
+      facing: 1, // 1 right, -1 left
+      onGround: false,
+      onIce: false,
+      coyote: 0,
+      hp: 3,
+      maxHp: 3,
+      invuln: 0,
+      squashX: 1, squashY: 1,
+      walkPhase: 0,
+      hatPomX: 0, hatPomY: 0, hatPomVx: 0
+    };
+  }
+
+  function createBoss(cfg) {
+    const bx = cfg.arenaX + cfg.arenaW - 110;
+    const isFlying = cfg.bossType === 'icicle_golem';
+    return {
+      type: cfg.bossType,
+      name: cfg.bossName,
+      x: bx,
+      y: isFlying ? 190 : GROUND_Y - 72,
+      w: cfg.bossType === 'tree' ? 68 : 64,
+      h: cfg.bossType === 'tree' ? 84 : 68,
+      vx: -90,
+      vy: 0,
+      hp: cfg.bossHp,
+      maxHp: cfg.bossHp,
+      facing: -1,
+      invuln: 0,
+      state: 'patrol',
+      timer: 1.5,
+      attackCd: 1.8,
+      phase: 1,
+      bob: 0,
+      dizzy: 0,
+      defeated: false
+    };
+  }
+
+  function loadLevel(idx, keepCheckpoint = false) {
+    currentLevelIdx = idx;
+    levelCfg = LEVELS[idx];
+    if (!keepCheckpoint) checkpointReached = false;
+
+    const spawnX = (keepCheckpoint && checkpointReached) ? levelCfg.checkpointX : 165;
+    player = createPlayer(spawnX, GROUND_Y - 46);
+    cameraX = Math.max(0, spawnX - viewW * 0.32);
+
+    // Clone platforms
+    platforms = levelCfg.platforms.map(p => ({
+      ...p,
+      baseX: p.x,
+      baseY: p.y,
+      prevX: p.x,
+      prevY: p.y,
+      phase: 0,
+      used: false,
+      bumpY: 0,
+      crumbleState: 'solid', // solid | shaking | gone
+      crumbleTimer: 0
+    }));
+
+    // Clone enemies
+    enemies = levelCfg.enemies.map(e => ({
+      ...e,
+      w: e.type === 'gift_hop' ? 34 : 32,
+      h: e.type === 'gift_hop' ? 34 : 32,
+      vx: e.type === 'snowball' ? -92 : (e.type === 'wisp' ? -80 : -62),
+      vy: 0,
+      baseY: e.y,
+      alive: true,
+      phase: Math.random() * Math.PI * 2,
+      hopTimer: 0.8 + Math.random()
+    }));
+
+    springs = levelCfg.springs.map(s => ({ x: s.x, y: s.y, w: 34, h: 22, bounce: 0 }));
+    icicles = levelCfg.icicles.map(ic => ({
+      x: ic.x, y: ic.y, baseY: ic.y, w: 20, h: 36,
+      state: 'hang', timer: 0, vy: 0
+    }));
+    coins = levelCfg.coins.map(([cx, cy]) => ({ x: cx, y: cy, got: false, bob: Math.random() * 6 }));
+
+    projectiles = [];
+    particles = [];
+    boss = createBoss(levelCfg);
+    bossActive = false;
+    giftDrop = null;
+
+    document.getElementById('bossBarWrap').style.display = 'none';
+    updateHUD();
+    showToast(`❄️ Уровень ${idx + 1}: ${levelCfg.name} (${levelCfg.diff})`, 2500);
+  }
+
+  function aabb(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function damagePlayer() {
+    if (player.invuln > 0 || gameState !== 'playing') return;
+    player.hp--;
+    player.invuln = 1.6;
+    player.vy = -310;
+    player.vx = -player.facing * 170;
+    shakeTimer = 0.25;
+    shakeMag = 7;
+    audio.sfxHurt();
+    spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ff6b7a', 14, 170);
+    updateHUD();
+
+    if (player.hp <= 0) {
+      gameState = 'dead';
+      audio.inGame = false;
+      openStateOverlay('❄️ Ой, Пушин устал!', 'Не сдавайся — попробуем ещё раз!', false);
+    }
+  }
+
+  function updatePlatforms(dt) {
+    for (const p of platforms) {
+      p.prevX = p.x;
+      p.prevY = p.y;
+      if (p.bumpY < 0) p.bumpY = Math.min(0, p.bumpY + 60 * dt);
+
+      if (p.type === 'moving') {
+        p.phase += dt * p.speed;
+        const s = (Math.sin(p.phase) + 1) * 0.5;
+        p.x = p.baseX + p.dx * s;
+        p.y = p.baseY + p.dy * s;
+      } else if (p.type === 'crumble') {
+        if (p.crumbleState === 'shaking') {
+          p.crumbleTimer -= dt;
+          if (p.crumbleTimer <= 0) {
+            p.crumbleState = 'gone';
+            p.crumbleTimer = 2.6;
+            spawnParticles(p.x + p.w / 2, p.y + 10, '#e8f7ff', 12, 120);
+          }
+        } else if (p.crumbleState === 'gone') {
+          p.crumbleTimer -= dt;
+          if (p.crumbleTimer <= 0) p.crumbleState = 'solid';
+        }
+      }
+    }
+  }
+
+  function updatePlayer(dt) {
+    if (player.invuln > 0) player.invuln -= dt;
+    if (input.jumpBuffer > 0) input.jumpBuffer -= dt;
+
+    // Horizontal acceleration & friction (slippery on ice!)
+    const maxSpeed = 248;
+    const accel = player.onGround ? (player.onIce ? 620 : 1650) : 1150;
+    const fric = player.onGround ? (player.onIce ? 210 : 1450) : 220;
+
+    if (input.left && !input.right) {
+      player.vx = Math.max(-maxSpeed, player.vx - accel * dt);
+      player.facing = -1;
+    } else if (input.right && !input.left) {
+      player.vx = Math.min(maxSpeed, player.vx + accel * dt);
+      player.facing = 1;
+    } else {
+      if (Math.abs(player.vx) <= fric * dt) player.vx = 0;
+      else player.vx -= Math.sign(player.vx) * fric * dt;
+    }
+
+    // Coyote time & Jump
+    if (player.onGround) player.coyote = 0.11;
+    else player.coyote = Math.max(0, player.coyote - dt);
+
+    if (input.jumpBuffer > 0 && player.coyote > 0) {
+      player.vy = -545;
+      player.onGround = false;
+      player.coyote = 0;
+      input.jumpBuffer = 0;
+      player.squashX = 0.84;
+      player.squashY = 1.2;
+      audio.sfxJump();
+      spawnParticles(player.x + player.w / 2, player.y + player.h, '#ffffff', 6, 95, 220);
+    }
+
+    // Variable jump height (short hop when releasing early)
+    if (!input.jumpHeld && player.vy < -210) {
+      player.vy += 1250 * dt;
+    }
+
+    // Gravity
+    const grav = player.vy > 0 ? 1440 : 1170;
+    player.vy = Math.min(760, player.vy + grav * dt);
+
+    // Move X & collide solid platforms
+    player.x += player.vx * dt;
+    const minLeftX = bossActive ? levelCfg.arenaX - 18 : 0;
+    const maxRightX = levelCfg.arenaX + levelCfg.arenaW + 30;
+    if (player.x < minLeftX) { player.x = minLeftX; player.vx = 0; }
+    if (player.x + player.w > maxRightX) { player.x = maxRightX - player.w; player.vx = 0; }
+
+    for (const p of platforms) {
+      if (p.type === 'crumble' && p.crumbleState === 'gone') continue;
+      if (aabb(player, p)) {
+        if (player.vx > 0) { player.x = p.x - player.w; player.vx = 0; }
+        else if (player.vx < 0) { player.x = p.x + p.w; player.vx = 0; }
+      }
+    }
+
+    // Move Y & collide
+    const wasGround = player.onGround;
+    player.onGround = false;
+    player.onIce = false;
+    player.y += player.vy * dt;
+
+    for (const p of platforms) {
+      if (p.type === 'crumble' && p.crumbleState === 'gone') continue;
+      if (aabb(player, p)) {
+        if (player.vy >= 0) {
+          player.y = p.y - player.h;
+          if (!wasGround && player.vy > 180) {
+            player.squashX = 1.18;
+            player.squashY = 0.84;
+            spawnParticles(player.x + player.w / 2, player.y + player.h, '#eef9ff', 5, 80, 180);
+          }
+          player.vy = 0;
+          player.onGround = true;
+          if (p.type === 'ice') player.onIce = true;
+          if (p.type === 'moving') {
+            player.x += (p.x - p.prevX);
+            player.y += (p.y - p.prevY);
+          }
+          if (p.type === 'crumble' && p.crumbleState === 'solid') {
+            p.crumbleState = 'shaking';
+            p.crumbleTimer = 0.58;
+          }
+        } else if (player.vy < 0) {
+          player.y = p.y + p.h;
+          player.vy = 20;
+          if (p.type === 'qblock' && !p.used) {
+            p.used = true;
+            p.bumpY = -11;
+            audio.sfxBlock();
+            spawnParticles(p.x + p.w / 2, p.y, '#ffd86b', 14, 160);
+            if (p.item === 'heart') {
+              player.hp = Math.min(player.maxHp, player.hp + 1);
+              showToast('❤️ +1 Сердечко из подарка!', 1700);
+            } else {
+              score += 5;
+              showToast('🍬 +5 Новогодних конфет!', 1600);
+            }
+            updateHUD();
+          }
+        }
+      }
+    }
+
+    // Candy-cane springs
+    for (const s of springs) {
+      if (s.bounce > 0) s.bounce = Math.max(0, s.bounce - dt * 5);
+      if (aabb(player, s) && player.vy >= -40) {
+        player.vy = -730;
+        player.onGround = false;
+        s.bounce = 1;
+        player.squashX = 0.78;
+        player.squashY = 1.28;
+        audio.sfxSpring();
+        spawnParticles(s.x + s.w / 2, s.y, '#ff6b81', 10, 150);
+      }
+    }
+
+    // Collectibles (candies/snowflakes)
+    for (const c of coins) {
+      if (c.got) continue;
+      c.bob += dt * 4;
+      const dx = (player.x + player.w / 2) - c.x;
+      const dy = (player.y + player.h / 2) - (c.y + Math.sin(c.bob) * 4);
+      if (dx * dx + dy * dy < 30 * 30) {
+        c.got = true;
+        score += 1;
+        audio.sfxCoin();
+        spawnParticles(c.x, c.y, '#ffe078', 8, 120, 140);
+        updateHUD();
+      }
+    }
+
+    // Checkpoint lamp
+    if (!checkpointReached && Math.abs(player.x - levelCfg.checkpointX) < 35) {
+      checkpointReached = true;
+      audio.sfxCoin();
+      spawnParticles(levelCfg.checkpointX, GROUND_Y - 55, '#ffd86b', 18, 180, 150);
+      showToast('✨ Чекпоинт активирован!', 1800);
+    }
+
+    // Pit fall
+    if (player.y > VIRTUAL_H + 60) {
+      player.hp--;
+      audio.sfxHurt();
+      updateHUD();
+      if (player.hp <= 0) {
+        gameState = 'dead';
+        audio.inGame = false;
+        openStateOverlay('❄️ Пушин провалился в сугроб!', 'Попробуй перепрыгнуть ещё раз!', false);
+      } else {
+        // Respawn cleanly at checkpoint or start
+        const rx = checkpointReached ? levelCfg.checkpointX : 165;
+        player.x = rx;
+        player.y = GROUND_Y - 60;
+        player.vx = 0;
+        player.vy = 0;
+        player.invuln = 1.5;
+        if (bossActive) {
+          player.x = levelCfg.arenaX + 35;
+        }
+        showToast('❄️ Осторожнее! Возврат на тропинку', 1500);
+      }
+    }
+
+    // Animate squash/stretch & walk cycle & Santa hat pom-pom trail
+    player.squashX += (1 - player.squashX) * Math.min(1, dt * 12);
+    player.squashY += (1 - player.squashY) * Math.min(1, dt * 12);
+    if (player.onGround && Math.abs(player.vx) > 20) {
+      player.walkPhase += dt * (Math.abs(player.vx) * 0.065);
+    }
+    const targetPomX = -player.vx * 0.032 * player.facing;
+    player.hatPomX += (targetPomX - player.hatPomX) * Math.min(1, dt * 10);
+    const targetPomY = Math.max(-7, Math.min(7, -player.vy * 0.015));
+    player.hatPomY += (targetPomY - player.hatPomY) * Math.min(1, dt * 10);
+
+    // Activate boss arena when approaching
+    if (!bossActive && !boss.defeated && player.x > levelCfg.arenaX - 25) {
+      bossActive = true;
+      document.getElementById('bossBarWrap').style.display = 'flex';
+      document.getElementById('bossName').textContent = boss.name;
+      updateBossBar();
+      showToast(levelCfg.bossIntro, 3200);
+    }
+  }
+
+  function updateEnemiesAndHazards(dt) {
+    // Regular enemies
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      e.phase += dt * 5;
+
+      if (e.type === 'wisp') {
+        e.x += e.vx * dt;
+        if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.vx); }
+        if (e.x > e.maxX) { e.x = e.maxX; e.vx = -Math.abs(e.vx); }
+        e.y = e.baseY + Math.sin(e.phase * 0.9) * 26;
+      } else {
+        e.x += e.vx * dt;
+        if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.vx); }
+        if (e.x > e.maxX) { e.x = e.maxX; e.vx = -Math.abs(e.vx); }
+        if (e.type === 'gift_hop') {
+          e.hopTimer -= dt;
+          if (e.hopTimer <= 0 && e.y >= e.baseY - 1) {
+            e.vy = -330;
+            e.hopTimer = 1.3 + Math.random() * 0.6;
+          }
+          e.vy += 1100 * dt;
+          e.y += e.vy * dt;
+          if (e.y > e.baseY) { e.y = e.baseY; e.vy = 0; }
+        }
+      }
+
+      if (aabb(player, e)) {
+        const stomp = player.vy > 0 && (player.y + player.h - player.vy * dt) <= e.y + 18;
+        if (stomp) {
+          e.alive = false;
+          player.vy = input.jumpHeld ? -520 : -410;
+          player.squashX = 1.22; player.squashY = 0.8;
+          score += 3;
+          audio.sfxStomp();
+          spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#ffd86b', 14, 175);
+          updateHUD();
+        } else {
+          damagePlayer();
+        }
+      }
+    }
+
+    // Falling icicles
+    for (const ic of icicles) {
+      if (ic.state === 'hang') {
+        if (Math.abs((player.x + player.w / 2) - (ic.x + ic.w / 2)) < 75 && player.y > ic.y) {
+          ic.state = 'shake';
+          ic.timer = 0.42;
+        }
+      } else if (ic.state === 'shake') {
+        ic.timer -= dt;
+        if (ic.timer <= 0) { ic.state = 'fall'; ic.vy = 60; }
+      } else if (ic.state === 'fall') {
+        ic.vy += 1150 * dt;
+        ic.y += ic.vy * dt;
+        if (aabb(player, ic)) {
+          damagePlayer();
+          ic.state = 'respawn';
+          ic.timer = 3.2;
+          spawnParticles(ic.x + 10, ic.y + 20, '#b8f2ff', 10, 140);
+        } else if (ic.y + ic.h >= GROUND_Y) {
+          ic.state = 'respawn';
+          ic.timer = 3.2;
+          spawnParticles(ic.x + 10, GROUND_Y, '#b8f2ff', 10, 140);
+        }
+      } else if (ic.state === 'respawn') {
+        ic.timer -= dt;
+        if (ic.timer <= 0) { ic.y = ic.baseY; ic.vy = 0; ic.state = 'hang'; }
+      }
+    }
+
+    // Projectiles
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const pr = projectiles[i];
+      pr.life -= dt;
+      pr.vy += (pr.grav || 0) * dt;
+      pr.x += pr.vx * dt;
+      pr.y += pr.vy * dt;
+      if (pr.bounce && pr.y + pr.r >= GROUND_Y) {
+        pr.y = GROUND_Y - pr.r;
+        pr.vy = -Math.abs(pr.vy) * 0.78;
+      }
+      const box = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
+      if (aabb(player, box)) {
+        damagePlayer();
+        projectiles.splice(i, 1);
+        continue;
+      }
+      if (pr.life <= 0 || pr.y > VIRTUAL_H + 40) {
+        if (pr.explode) spawnParticles(pr.x, pr.y, pr.color, 8, 120);
+        projectiles.splice(i, 1);
+      }
+    }
+  }
+
+  function updateBossBar() {
+    if (!boss) return;
+    const pct = Math.max(0, (boss.hp / boss.maxHp) * 100);
+    document.getElementById('bossFill').style.width = pct + '%';
+  }
+
+  function updateBoss(dt) {
+    if (!bossActive || !boss || boss.defeated) return;
+    boss.bob += dt * 5;
+    if (boss.invuln > 0) boss.invuln -= dt;
+    if (boss.dizzy > 0) boss.dizzy -= dt;
+
+    const minX = levelCfg.arenaX + 16;
+    const maxX = levelCfg.arenaX + levelCfg.arenaW - boss.w - 16;
+    const pcx = player.x + player.w / 2;
+    const bcx = boss.x + boss.w / 2;
+    const dirToPlayer = pcx < bcx ? -1 : 1;
+
+    boss.attackCd -= dt;
+
+    // Distinct creative AI per boss type
+    switch (boss.type) {
+      case 'gingerbread': {
+        // Level 1: Friendly waddling Gingerbread Cookie + gentle hops + slow sugar sprinkles
+        boss.x += boss.vx * dt;
+        if (boss.x < minX) { boss.x = minX; boss.vx = 95; boss.facing = 1; }
+        if (boss.x > maxX) { boss.x = maxX; boss.vx = -95; boss.facing = -1; }
+        boss.vy += 1100 * dt;
+        boss.y += boss.vy * dt;
+        if (boss.y >= GROUND_Y - boss.h) { boss.y = GROUND_Y - boss.h; boss.vy = 0; }
+        if (boss.attackCd <= 0) {
+          boss.attackCd = 2.3;
+          boss.vy = -340;
+          projectiles.push({
+            x: bcx, y: boss.y + 20, vx: dirToPlayer * 140, vy: -190,
+            r: 8, grav: 520, color: '#ff85a1', style: 'sprinkle', life: 3.2
+          });
+        }
+        break;
+      }
+
+      case 'tangerine': {
+        // Level 2: Bouncy Tangerine King — bounces in arcs, then pauses dizzy!
+        if (boss.dizzy > 0) {
+          boss.vx *= 0.9;
+        } else {
+          boss.x += boss.vx * dt;
+          if (boss.x < minX) { boss.x = minX; boss.vx = 145; boss.facing = 1; }
+          if (boss.x > maxX) { boss.x = maxX; boss.vx = -145; boss.facing = -1; }
+        }
+        boss.vy += 1100 * dt;
+        boss.y += boss.vy * dt;
+        if (boss.y >= GROUND_Y - boss.h) {
+          boss.y = GROUND_Y - boss.h;
+          if (boss.dizzy <= 0) {
+            boss.vy = -360;
+            spawnParticles(bcx, GROUND_Y, '#ffa94d', 6, 110);
+          } else {
+            boss.vy = 0;
+          }
+        }
+        if (boss.attackCd <= 0) {
+          boss.attackCd = 3.2;
+          boss.dizzy = 1.4; // Gives a nice stomp window!
+          projectiles.push({
+            x: bcx, y: boss.y + 28, vx: -155, vy: -220, r: 9, grav: 600,
+            color: '#ff922b', style: 'citrus', life: 2.8
+          });
+          projectiles.push({
+            x: bcx, y: boss.y + 28, vx: 155, vy: -220, r: 9, grav: 600,
+            color: '#ff922b', style: 'citrus', life: 2.8
+          });
+        }
+        break;
+      }
+
+      case 'snowman': {
+        // Level 3: Juggling Snowman — tosses arcing snowballs & belly hops
+        boss.facing = dirToPlayer;
+        boss.x += boss.vx * dt;
+        if (boss.x < minX) { boss.x = minX; boss.vx = 110; }
+        if (boss.x > maxX) { boss.x = maxX; boss.vx = -110; }
+        boss.vy += 1100 * dt;
+        boss.y += boss.vy * dt;
+        if (boss.y >= GROUND_Y - boss.h) { boss.y = GROUND_Y - boss.h; boss.vy = 0; }
+        if (boss.attackCd <= 0) {
+          boss.attackCd = 2.0;
+          boss.vy = -310;
+          for (let k = 0; k < 2; k++) {
+            projectiles.push({
+              x: bcx, y: boss.y + 15,
+              vx: dirToPlayer * (150 + k * 75), vy: -270 - k * 55,
+              r: 10, grav: 640, color: '#e6f7ff', style: 'snowball', life: 3.2
+            });
+          }
+        }
+        break;
+      }
+
+      case 'cupcake': {
+        // Level 4: Choco-Cupcake Baron — launches bouncing marshmallow bombs!
+        boss.facing = dirToPlayer;
+        boss.x += boss.vx * dt;
+        if (boss.x < minX) { boss.x = minX; boss.vx = 128; }
+        if (boss.x > maxX) { boss.x = maxX; boss.vx = -128; }
+        boss.vy += 1100 * dt;
+        boss.y += boss.vy * dt;
+        if (boss.y >= GROUND_Y - boss.h) { boss.y = GROUND_Y - boss.h; boss.vy = 0; }
+        if (boss.attackCd <= 0) {
+          boss.attackCd = 2.1;
+          boss.vy = -420;
+          projectiles.push({
+            x: bcx, y: boss.y + 18,
+            vx: dirToPlayer * 185, vy: -240,
+            r: 10, grav: 700, bounce: true, color: '#ffb3d9', style: 'marshmallow', life: 3.8
+          });
+          projectiles.push({
+            x: bcx, y: boss.y + 18,
+            vx: -dirToPlayer * 135, vy: -260,
+            r: 9, grav: 700, bounce: true, color: '#fff0f6', style: 'marshmallow', life: 3.4
+          });
+        }
+        break;
+      }
+
+      case 'icicle_golem': {
+        // Level 5: Crystal Icicle Guardian — hovers, rains icicles, then rests low so Pusheen can stomp!
+        boss.timer -= dt;
+        if (boss.state === 'patrol') {
+          boss.x += boss.vx * dt;
+          if (boss.x < minX + 20) { boss.x = minX + 20; boss.vx = 145; }
+          if (boss.x > maxX - 20) { boss.x = maxX - 20; boss.vx = -145; }
+          boss.y = 165 + Math.sin(boss.bob * 0.8) * 20;
+          if (boss.attackCd <= 0) {
+            boss.attackCd = 1.4;
+            projectiles.push({
+              x: pcx + (Math.random() - 0.5) * 80, y: 20,
+              vx: 0, vy: 270, r: 9, grav: 280, color: '#99f0ff', style: 'icicle', life: 2.5
+            });
+          }
+          if (boss.timer <= 0) {
+            boss.state = 'rest';
+            boss.timer = 2.2;
+          }
+        } else {
+          // Swoop down and rest on ice floor
+          boss.y += (GROUND_Y - boss.h - boss.y) * Math.min(1, dt * 5);
+          if (boss.timer <= 0) {
+            boss.state = 'patrol';
+            boss.timer = 3.6;
+          }
+        }
+        break;
+      }
+
+      case 'nutcracker': {
+        // Level 6: Clockwork Nutcracker — marches briskly, jumps & fires musical chime shockwaves
+        boss.facing = dirToPlayer;
+        const spd = boss.hp <= 2 ? 175 : 138;
+        boss.x += Math.sign(boss.vx || -1) * spd * dt;
+        if (boss.x < minX) { boss.x = minX; boss.vx = spd; }
+        if (boss.x > maxX) { boss.x = maxX; boss.vx = -spd; }
+        boss.vy += 1150 * dt;
+        boss.y += boss.vy * dt;
+        if (boss.y >= GROUND_Y - boss.h) { boss.y = GROUND_Y - boss.h; boss.vy = 0; }
+        if (boss.attackCd <= 0) {
+          boss.attackCd = boss.hp <= 2 ? 1.65 : 2.1;
+          boss.vy = -460;
+          // Ground chime wave both ways
+          projectiles.push({
+            x: bcx, y: GROUND_Y - 14, vx: dirToPlayer * 220, vy: 0,
+            r: 10, grav: 0, color: '#ffd86b', style: 'chime', life: 2.6
+          });
+          projectiles.push({
+            x: bcx, y: boss.y + 18, vx: dirToPlayer * 165, vy: -240,
+            r: 9, grav: 600, color: '#ff5964', style: 'drum', life: 2.8
+          });
+        }
+        break;
+      }
+
+      case 'tree': {
+        // Level 7: Disco Christmas Tree — hops & shakes off bouncing ornament bombs + star sparks
+        boss.facing = dirToPlayer;
+        const spd = boss.hp <= 2 ? 165 : 130;
+        boss.x += Math.sign(boss.vx || -1) * spd * dt;
+        if (boss.x < minX) { boss.x = minX; boss.vx = spd; }
+        if (boss.x > maxX) { boss.x = maxX; boss.vx = -spd; }
+        boss.vy += 1150 * dt;
+        boss.y += boss.vy * dt;
+        if (boss.y >= GROUND_Y - boss.h) { boss.y = GROUND_Y - boss.h; boss.vy = 0; }
+        if (boss.attackCd <= 0) {
+          boss.attackCd = boss.hp <= 2 ? 1.55 : 2.0;
+          boss.vy = -410;
+          const cols = ['#ff4d6d', '#4cc9f0', '#ffd166'];
+          for (let k = -1; k <= 1; k++) {
+            if (k === 0 && boss.hp > 3) continue;
+            projectiles.push({
+              x: bcx, y: boss.y + 16,
+              vx: k * 155 + (k === 0 ? dirToPlayer * 90 : 0),
+              vy: -270,
+              r: 10, grav: 660, bounce: true, explode: true,
+              color: cols[k + 1], style: 'bauble', life: 3.0
+            });
+          }
+        }
+        break;
+      }
+
+      case 'frost_king': {
+        // Level 8 Grand Finale: Blizzard Frost King — multi-phase teleport + frost orbs + icicles!
+        boss.phase = boss.hp <= 3 ? 2 : 1;
+        boss.facing = dirToPlayer;
+        const spd = boss.phase === 2 ? 190 : 140;
+        boss.x += Math.sign(boss.vx || -1) * spd * dt;
+        if (boss.x < minX) { boss.x = minX; boss.vx = spd; }
+        if (boss.x > maxX) { boss.x = maxX; boss.vx = -spd; }
+        boss.vy += 1120 * dt;
+        boss.y += boss.vy * dt;
+        if (boss.y >= GROUND_Y - boss.h) { boss.y = GROUND_Y - boss.h; boss.vy = 0; }
+        if (boss.attackCd <= 0) {
+          boss.attackCd = boss.phase === 2 ? 1.5 : 2.0;
+          boss.vy = -440;
+          // Frost orbs
+          projectiles.push({
+            x: bcx, y: boss.y + 22, vx: dirToPlayer * 215, vy: -90,
+            r: 11, grav: 240, color: '#7df9ff', style: 'frost', life: 3.0
+          });
+          projectiles.push({
+            x: bcx, y: GROUND_Y - 14, vx: dirToPlayer * 235, vy: 0,
+            r: 10, grav: 0, color: '#b58cff', style: 'frost', life: 2.6
+          });
+          if (boss.phase === 2) {
+            // Bonus falling icicle near player
+            projectiles.push({
+              x: pcx + (Math.random() - 0.5) * 60, y: 18,
+              vx: 0, vy: 280, r: 9, grav: 260, color: '#a8f0ff', style: 'icicle', life: 2.6
+            });
+          }
+        }
+        break;
+      }
+    }
+
+    // Player vs Boss collision (Mario stomp from above!)
+    if (aabb(player, boss)) {
+      const stomping = player.vy > 0 && (player.y + player.h - player.vy * dt) <= boss.y + 28;
+      if (stomping && boss.invuln <= 0) {
+        boss.hp--;
+        boss.invuln = 0.85;
+        boss.dizzy = 0;
+        player.vy = -510;
+        player.vx = (player.x + player.w / 2 < bcx ? -1 : 1) * 185;
+        player.squashX = 1.25; player.squashY = 0.78;
+        shakeTimer = 0.22; shakeMag = 6;
+        audio.sfxBossHit();
+        spawnParticles(bcx, boss.y + 12, '#ffd86b', 20, 210);
+        updateBossBar();
+
+        if (boss.hp <= 0) {
+          boss.defeated = true;
+          projectiles = [];
+          document.getElementById('bossBarWrap').style.display = 'none';
+          audio.sfxFanfare();
+          spawnFirework(bcx, boss.y);
+          spawnFirework(bcx - 80, boss.y - 40);
+          spawnFirework(bcx + 80, boss.y - 30);
+          score += 20;
+          updateHUD();
+
+          // Drop the glowing New Year Gift Box!
+          giftDrop = {
+            x: levelCfg.arenaX + levelCfg.arenaW * 0.5 - 24,
+            y: 120,
+            w: 48, h: 48,
+            vy: 0,
+            bob: 0,
+            landed: false
+          };
+          showToast('🎁 Ура! Забери новогодний подарочек!', 3200);
+        }
+      } else if (!stomping && boss.invuln <= 0) {
+        damagePlayer();
+      }
+    }
+  }
+
+  function updateGiftDrop(dt) {
+    if (!giftDrop) return;
+    if (!giftDrop.landed) {
+      giftDrop.vy += 880 * dt;
+      giftDrop.y += giftDrop.vy * dt;
+      if (giftDrop.y >= GROUND_Y - giftDrop.h) {
+        giftDrop.y = GROUND_Y - giftDrop.h;
+        giftDrop.vy = 0;
+        giftDrop.landed = true;
+        spawnParticles(giftDrop.x + 24, GROUND_Y, '#ffd86b', 18, 170);
+      }
+    } else {
+      giftDrop.bob += dt * 4.5;
+    }
+
+    if (aabb(player, giftDrop)) {
+      giftDrop = null;
+      onLevelCompleted();
+    }
+  }
+
+  function updateParticlesAndSnow(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      p.vy += p.grav * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      const f = fireworks[i];
+      f.life -= dt;
+      f.vy += 120 * dt;
+      f.vx *= 0.98;
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      if (f.life <= 0) fireworks.splice(i, 1);
+    }
+    for (const s of bgSnow) {
+      s.phase += dt * 1.5;
+      s.y += s.vy * dt;
+      s.x += (s.vx + Math.sin(s.phase) * 14) * dt;
+      if (s.y > VIRTUAL_H + 10) { s.y = -10; s.x = Math.random() * 1400; }
+      if (s.x < -20) s.x = 1400;
+      if (s.x > 1420) s.x = -10;
+    }
+  }
+
+  // =========================================================================
+  // 7. RENDERING — COZY NEW YEAR VIBE, PUSHEEN + SANTA HAT, & CREATIVE BOSSES
+  // =========================================================================
+  function drawPusheenWithSantaHat(c, cx, cy, w, h, facing, squashX, squashY, walkPhase, pomOffX, pomOffY, blink) {
+    c.save();
+    c.translate(cx, cy);
+    // Walk waddle tilt & hop bob
+    const waddle = Math.sin(walkPhase) * 0.055;
+    c.rotate(waddle);
+    // Sprite in uploaded photo faces LEFT -> flip horizontally when facing RIGHT (1)
+    c.scale((facing === 1 ? -1 : 1) * squashX, squashY);
+
+    if (blink) c.globalAlpha = 0.52;
+
+    // Ground soft shadow is drawn separately, here draw Pusheen body
+    if (pusheenLoaded) {
+      c.drawImage(pusheenImg, -w * 0.5, -h * 0.5, w, h);
+    } else {
+      // Fallback cute silhouette while loading
+      c.fillStyle = '#aba096';
+      c.strokeStyle = '#4a321f';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.ellipse(0, 2, w * 0.44, h * 0.4, 0, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+    }
+
+    // ---- NEW YEAR'S SANTA HAT (Новогодняя шапочка!) ----
+    // Positioned snugly on top of Pusheen's head/ears (proportional to sprite size so eyes & brow stay crisp!)
+    c.save();
+    c.translate(-w * 0.21, -h * 0.43);
+    c.rotate(-0.22); // Matches Pusheen's cute head tilt!
+
+    const hatW = w * 0.43;
+    const hatH = h * 0.44;
+    const trimH = Math.max(5.2, h * 0.145);
+    const pomR = Math.max(3.6, h * 0.085);
+    const strokeW = Math.max(1.3, h * 0.025);
+    const tipX = hatW * 0.72 + pomOffX * 0.85;
+    const tipY = -hatH * 0.56 + pomOffY * 0.65;
+
+    // Red velvet hat body
+    const hatGrad = c.createLinearGradient(-hatW * 0.4, -hatH, hatW * 0.6, 2);
+    hatGrad.addColorStop(0, '#ff5263');
+    hatGrad.addColorStop(0.55, '#d91c34');
+    hatGrad.addColorStop(1, '#9e0f23');
+    c.fillStyle = hatGrad;
+    c.strokeStyle = '#4a1d17';
+    c.lineWidth = strokeW;
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(-hatW * 0.46, 1);
+    c.quadraticCurveTo(-hatW * 0.08, -hatH * 1.15, tipX, tipY);
+    c.quadraticCurveTo(hatW * 0.52, -hatH * 0.15, hatW * 0.46, 1);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Soft highlight on hat
+    c.strokeStyle = 'rgba(255, 220, 225, 0.45)';
+    c.lineWidth = Math.max(1.1, strokeW * 0.8);
+    c.beginPath();
+    c.moveTo(-hatW * 0.22, -trimH * 0.4);
+    c.quadraticCurveTo(0, -hatH * 0.78, tipX * 0.65, tipY * 0.9);
+    c.stroke();
+
+    // Fluffy white fur cuff (trim)
+    c.fillStyle = '#ffffff';
+    c.strokeStyle = '#4a321f';
+    c.lineWidth = strokeW;
+    c.beginPath();
+    c.roundRect(-hatW * 0.52, -trimH * 0.45, hatW * 1.04, trimH, trimH * 0.5);
+    c.fill();
+    c.stroke();
+
+    // Fluffy white pom-pom at drooping tip
+    c.fillStyle = '#ffffff';
+    c.strokeStyle = '#4a321f';
+    c.lineWidth = strokeW;
+    c.beginPath();
+    c.arc(tipX, tipY, pomR, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.restore();
+    c.restore();
+  }
+
+  function drawHeroPreview() {
+    const hc = document.getElementById('heroPreviewCanvas');
+    if (!hc) return;
+    const hctx = hc.getContext('2d');
+    hctx.clearRect(0, 0, hc.width, hc.height);
+    // Cozy warm halo behind Pusheen
+    const g = hctx.createRadialGradient(118, 108, 16, 118, 108, 92);
+    g.addColorStop(0, 'rgba(255, 224, 130, 0.35)');
+    g.addColorStop(1, 'rgba(255, 224, 130, 0)');
+    hctx.fillStyle = g;
+    hctx.fillRect(0, 0, hc.width, hc.height);
+    drawPusheenWithSantaHat(hctx, 118, 112, 152, 116, -1, 1, 1, Math.sin(timeSec * 2.5) * 0.8, Math.sin(timeSec * 3) * 3, Math.cos(timeSec * 3) * 2, false);
+  }
+
+  function drawBackground() {
+    const cfg = levelCfg;
+    // Night sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, VIRTUAL_H);
+    sky.addColorStop(0, cfg.skyTop);
+    sky.addColorStop(1, cfg.skyBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Dancing Aurora Borealis ribbons
+    ctx.save();
+    for (let a = 0; a < 2; a++) {
+      ctx.fillStyle = cfg.aurora[a];
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      for (let x = 0; x <= viewW + 40; x += 40) {
+        const y = 78 + a * 34 + Math.sin(x * 0.008 + timeSec * (0.7 + a * 0.3) + a * 2) * 28;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(viewW, 0);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Twinkling stars
+    for (const st of bgStars) {
+      const sx = ((st.x - cameraX * 0.08) % (viewW + 80) + (viewW + 80)) % (viewW + 80) - 40;
+      const alpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(timeSec * 2.4 + st.phase));
+      ctx.fillStyle = `rgba(255, 250, 220, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, st.y, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Glowing winter moon (or giant clock moon on level 6!)
+    const moonX = viewW * 0.78 - (cameraX * 0.03) % 120;
+    const moonY = 74;
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 16, moonX, moonY, 72);
+    moonGlow.addColorStop(0, 'rgba(255, 245, 200, 0.45)');
+    moonGlow.addColorStop(1, 'rgba(255, 245, 200, 0)');
+    ctx.fillStyle = moonGlow;
+    ctx.beginPath(); ctx.arc(moonX, moonY, 72, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff6d1';
+    ctx.beginPath(); ctx.arc(moonX, moonY, 27, 0, Math.PI * 2); ctx.fill();
+    if (cfg.id === 5) {
+      // Clock hands showing 23:55!
+      ctx.strokeStyle = '#5a3a82';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(moonX, moonY); ctx.lineTo(moonX - 7, moonY - 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(moonX, moonY); ctx.lineTo(moonX - 11, moonY - 17); ctx.stroke();
+    }
+
+    // Far snowy hills (parallax 0.16)
+    ctx.fillStyle = 'rgba(25, 52, 95, 0.55)';
+    ctx.beginPath();
+    ctx.moveTo(0, VIRTUAL_H);
+    for (let x = 0; x <= viewW + 60; x += 60) {
+      const wx = x + cameraX * 0.16;
+      const y = 295 + Math.sin(wx * 0.0045) * 34 + Math.cos(wx * 0.011) * 14;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(viewW, VIRTUAL_H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Parallax snowy pine trees & cozy festive village cabins (parallax 0.35)
+    const spacing = 190;
+    const startIdx = Math.floor((cameraX * 0.35) / spacing) - 1;
+    const endIdx = startIdx + Math.ceil(viewW / spacing) + 3;
+    for (let i = startIdx; i <= endIdx; i++) {
+      const px = i * spacing - cameraX * 0.35;
+      if (Math.abs(i) % 3 === 1) {
+        // Cozy illuminated New Year cabin
+        const cy = 330;
+        ctx.fillStyle = '#3b2434';
+        ctx.fillRect(px - 24, cy, 48, 36);
+        // Snowy roof
+        ctx.fillStyle = '#e8f6ff';
+        ctx.beginPath();
+        ctx.moveTo(px - 31, cy + 2);
+        ctx.lineTo(px, cy - 22);
+        ctx.lineTo(px + 31, cy + 2);
+        ctx.closePath();
+        ctx.fill();
+        // Warm glowing windows
+        ctx.fillStyle = '#ffd86b';
+        ctx.fillRect(px - 15, cy + 10, 11, 11);
+        ctx.fillRect(px + 4, cy + 10, 11, 11);
+      } else {
+        // Snowy festive pine tree with twinkling lights
+        const ty = 345;
+        ctx.fillStyle = '#183d4e';
+        for (let tier = 0; tier < 3; tier++) {
+          const tw = 26 - tier * 5;
+          const by = ty - tier * 18;
+          ctx.beginPath();
+          ctx.moveTo(px - tw, by);
+          ctx.lineTo(px, by - 26);
+          ctx.lineTo(px + tw, by);
+          ctx.closePath();
+          ctx.fill();
+          // Snow cap
+          ctx.fillStyle = 'rgba(235,248,255,0.65)';
+          ctx.beginPath();
+          ctx.moveTo(px - tw * 0.45, by - 14);
+          ctx.lineTo(px, by - 26);
+          ctx.lineTo(px + tw * 0.45, by - 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#183d4e';
+        }
+        // Little festive tree lights
+        const lightCols = ['#ff5964', '#ffd166', '#4cc9f0'];
+        for (let l = 0; l < 3; l++) {
+          ctx.fillStyle = lightCols[(l + Math.abs(i)) % 3];
+          ctx.beginPath();
+          ctx.arc(px + (l - 1) * 9, ty - 14 - l * 13, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Background snow layer
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    for (const s of bgSnow) {
+      if (s.layer < 0.6) {
+        const sx = ((s.x - cameraX * 0.25) % (viewW + 40) + (viewW + 40)) % (viewW + 40) - 20;
+        ctx.beginPath();
+        ctx.arc(sx, s.y, s.r * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawPlatforms() {
+    for (const p of platforms) {
+      if (p.type === 'crumble' && p.crumbleState === 'gone') continue;
+      if (p.x + p.w < cameraX - 60 || p.x > cameraX + viewW + 60) continue;
+
+      ctx.save();
+      let ox = 0;
+      if (p.type === 'crumble' && p.crumbleState === 'shaking') {
+        ox = Math.sin(timeSec * 55) * 3;
+      }
+      const x = p.x + ox;
+      const y = p.y + (p.bumpY || 0);
+
+      if (p.type === 'qblock') {
+        // Golden New Year Mystery Gift Block (?)
+        const grad = ctx.createLinearGradient(x, y, x, y + p.h);
+        if (p.used) {
+          grad.addColorStop(0, '#5a667a'); grad.addColorStop(1, '#3b4454');
+        } else {
+          grad.addColorStop(0, '#ffe47a'); grad.addColorStop(1, '#e68a00');
+        }
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = p.used ? '#8894a8' : '#fff5c0';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(x, y, p.w, p.h, 8); ctx.fill(); ctx.stroke();
+
+        // Festive ribbon cross
+        ctx.fillStyle = p.used ? 'rgba(255,255,255,0.12)' : '#e62e45';
+        ctx.fillRect(x + p.w * 0.42, y + 2, p.w * 0.16, p.h - 4);
+        ctx.fillRect(x + 2, y + p.h * 0.42, p.w - 4, p.h * 0.16);
+
+        if (!p.used) {
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('?', x + p.w / 2, y + p.h / 2 + 1);
+        }
+      } else {
+        // Base block
+        if (p.type === 'ice') {
+          const ig = ctx.createLinearGradient(x, y, x, y + p.h);
+          ig.addColorStop(0, '#8fe9ff');
+          ig.addColorStop(0.35, '#42b6e6');
+          ig.addColorStop(1, '#1c6391');
+          ctx.fillStyle = ig;
+        } else if (p.type === 'candy') {
+          ctx.fillStyle = '#d92b4b';
+        } else if (p.type === 'crumble') {
+          ctx.fillStyle = '#7ea3c4';
+        } else if (p.type === 'moving') {
+          ctx.fillStyle = '#8b2635';
+        } else {
+          ctx.fillStyle = levelCfg.groundColor;
+        }
+
+        ctx.beginPath();
+        ctx.roundRect(x, y, p.w, p.h, 8);
+        ctx.fill();
+
+        // Candy-cane diagonal stripes for candy platforms
+        if (p.type === 'candy' || p.type === 'moving') {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(x, y, p.w, p.h, 8);
+          ctx.clip();
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          for (let sx = x - 20; sx < x + p.w + 30; sx += 24) {
+            ctx.beginPath();
+            ctx.moveTo(sx, y); ctx.lineTo(sx + 10, y);
+            ctx.lineTo(sx - 6, y + p.h); ctx.lineTo(sx - 16, y + p.h);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Snowy frosted top cap
+        ctx.fillStyle = p.type === 'ice' ? '#dffaff' : levelCfg.snowColor;
+        ctx.beginPath();
+        ctx.roundRect(x - 1, y - 1, p.w + 2, Math.min(13, p.h * 0.55), [8, 8, 5, 5]);
+        ctx.fill();
+
+        // Cute little snow scallops hanging over edge
+        for (let sx = x + 12; sx < x + p.w - 10; sx += 24) {
+          ctx.beginPath();
+          ctx.arc(sx, y + 11, 5.5, 0, Math.PI);
+          ctx.fill();
+        }
+
+        // Ice shine streaks
+        if (p.type === 'ice') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+          ctx.lineWidth = 2;
+          for (let sx = x + 18; sx < x + p.w - 15; sx += 46) {
+            ctx.beginPath();
+            ctx.moveTo(sx, y + 6);
+            ctx.lineTo(sx - 10, y + 20);
+            ctx.stroke();
+          }
+        }
+
+        // Moving sleigh golden runner bar
+        if (p.type === 'moving') {
+          ctx.strokeStyle = '#ffd86b';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(x + 2, y + 2, p.w - 4, p.h - 4);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawCheckpointAndDecor() {
+    // Festive Checkpoint Lantern Post
+    const cx = levelCfg.checkpointX;
+    ctx.save();
+    ctx.fillStyle = '#4a3525';
+    ctx.fillRect(cx - 3, GROUND_Y - 72, 6, 72);
+    // Candy pole stripes
+    ctx.fillStyle = '#ff4d6d';
+    for (let yy = GROUND_Y - 65; yy < GROUND_Y - 8; yy += 14) {
+      ctx.fillRect(cx - 3, yy, 6, 6);
+    }
+    // Lantern globe
+    const lit = checkpointReached;
+    if (lit) {
+      const glow = ctx.createRadialGradient(cx, GROUND_Y - 78, 3, cx, GROUND_Y - 78, 34);
+      glow.addColorStop(0, 'rgba(255, 224, 120, 0.85)');
+      glow.addColorStop(1, 'rgba(255, 224, 120, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx, GROUND_Y - 78, 34, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = lit ? '#ffe680' : '#6c82a3';
+    ctx.strokeStyle = '#ffd86b';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, GROUND_Y - 78, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Candy-cane springs
+    for (const s of springs) {
+      const comp = s.bounce * 8;
+      ctx.save();
+      ctx.fillStyle = '#e62e45';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(s.x, s.y + comp, s.w, 11, 5);
+      ctx.fill(); ctx.stroke();
+      // Coils
+      ctx.strokeStyle = '#ffd86b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(s.x + 8, s.y + 11 + comp);
+      ctx.lineTo(s.x + s.w - 8, s.y + 16);
+      ctx.lineTo(s.x + 8, s.y + 21);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Collectibles (Glowing Festive Candies / Snowflakes)
+    for (const c of coins) {
+      if (c.got) continue;
+      if (c.x < cameraX - 30 || c.x > cameraX + viewW + 30) continue;
+      const cy = c.y + Math.sin(c.bob) * 4;
+      ctx.save();
+      ctx.translate(c.x, cy);
+      // Soft golden aura
+      ctx.fillStyle = 'rgba(255, 224, 120, 0.28)';
+      ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+      // Striped peppermint candy
+      ctx.fillStyle = '#fff5f7';
+      ctx.strokeStyle = '#e83b4b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.rotate(timeSec * 2 + c.bob);
+      ctx.strokeStyle = '#e83b4b';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-6, 0); ctx.lineTo(6, 0);
+      ctx.moveTo(0, -6); ctx.lineTo(0, 6);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Falling icicles
+    for (const ic of icicles) {
+      if (ic.state === 'respawn') continue;
+      ctx.save();
+      const ox = ic.state === 'shake' ? Math.sin(timeSec * 65) * 3 : 0;
+      const gx = ic.x + ox;
+      const grad = ctx.createLinearGradient(gx, ic.y, gx, ic.y + ic.h);
+      grad.addColorStop(0, '#e6fbff');
+      grad.addColorStop(1, '#58c7f3');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(gx, ic.y);
+      ctx.lineTo(gx + ic.w, ic.y);
+      ctx.lineTo(gx + ic.w * 0.5, ic.y + ic.h);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawEnemies() {
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      if (e.x + e.w < cameraX - 40 || e.x > cameraX + viewW + 40) continue;
+      const cx = e.x + e.w / 2;
+      const cy = e.y + e.h / 2;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      if (e.type === 'cookie') {
+        // Grumpy mini gingerbread cookie!
+        ctx.rotate(Math.sin(e.phase * 1.4) * 0.14);
+        ctx.fillStyle = '#b86b35';
+        ctx.strokeStyle = '#5c2e0e';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Icing rim
+        ctx.strokeStyle = '#fff3e6';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.arc(0, 0, 11.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        // Cute grumpy eyes & eyebrows
+        ctx.fillStyle = '#3b1808';
+        ctx.beginPath(); ctx.arc(-5, -2, 2.2, 0, Math.PI * 2); ctx.arc(5, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#3b1808'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(-2, -4); ctx.moveTo(8, -6); ctx.lineTo(2, -4); ctx.stroke();
+        // Red candy button mouth
+        ctx.fillStyle = '#ff4d6d';
+        ctx.beginPath(); ctx.arc(0, 5, 2.8, 0, Math.PI * 2); ctx.fill();
+      } else if (e.type === 'snowball') {
+        // Rolling grumpy snowball with little scarf!
+        ctx.rotate(e.phase * Math.sign(e.vx));
+        ctx.fillStyle = '#f0f9ff';
+        ctx.strokeStyle = '#7bb4db';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#20364c';
+        ctx.beginPath(); ctx.arc(-5, -2, 2.2, 0, Math.PI * 2); ctx.arc(5, -2, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff8c24';
+        ctx.beginPath(); ctx.moveTo(0, 1); ctx.lineTo(8, 3); ctx.lineTo(0, 5); ctx.closePath(); ctx.fill();
+      } else if (e.type === 'gift_hop') {
+        // Mischievous hopping gift box!
+        ctx.fillStyle = '#7b2cbf';
+        ctx.strokeStyle = '#ffd86b';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-15, -15, 30, 30, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffd86b';
+        ctx.fillRect(-3, -15, 6, 30);
+        ctx.fillRect(-15, -3, 30, 6);
+        // Eyes peeking
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(-6, -4, 3, 0, Math.PI * 2); ctx.arc(6, -4, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1b0730';
+        ctx.beginPath(); ctx.arc(-6, -4, 1.5, 0, Math.PI * 2); ctx.arc(6, -4, 1.5, 0, Math.PI * 2); ctx.fill();
+      } else if (e.type === 'wisp') {
+        // Hovering frosty star wisp
+        ctx.fillStyle = 'rgba(100, 235, 255, 0.35)';
+        ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#b8f7ff';
+        ctx.strokeStyle = '#2596be';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0c3559';
+        ctx.beginPath(); ctx.arc(-4, -1, 2, 0, Math.PI * 2); ctx.arc(4, -1, 2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawBoss() {
+    if (!boss || boss.defeated) return;
+    if (boss.x + boss.w < cameraX - 100 || boss.x > cameraX + viewW + 100) return;
+
+    const cx = boss.x + boss.w / 2;
+    const cy = boss.y + boss.h / 2;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (boss.invuln > 0 && Math.floor(boss.invuln * 18) % 2 === 0) {
+      ctx.globalAlpha = 0.45;
+    }
+
+    const wobble = Math.sin(boss.bob) * 0.06;
+    ctx.rotate(wobble);
+
+    switch (boss.type) {
+      case 'gingerbread': {
+        // Giant Gingerbread Cookie Boss with icing & bow tie!
+        ctx.fillStyle = '#bf6b2c';
+        ctx.strokeStyle = '#522609';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.roundRect(-30, -32, 60, 64, 24); ctx.fill(); ctx.stroke();
+        // Icing waves
+        ctx.strokeStyle = '#fff5eb';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -14, 18, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        // Angry eyebrows + chocolate chip eyes
+        ctx.fillStyle = '#331405';
+        ctx.beginPath(); ctx.arc(-10, -8, 4.2, 0, Math.PI * 2); ctx.arc(10, -8, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff5eb'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(-17, -16); ctx.lineTo(-5, -12); ctx.moveTo(17, -16); ctx.lineTo(5, -12); ctx.stroke();
+        // Candy buttons
+        ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(0, 9, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4cc9f0'; ctx.beginPath(); ctx.arc(0, 22, 5, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case 'tangerine': {
+        // Giant Bouncy Tangerine King with golden crown & leaf!
+        const tg = ctx.createRadialGradient(-10, -12, 6, 0, 0, 34);
+        tg.addColorStop(0, '#ffc252');
+        tg.addColorStop(0.65, '#ff8811');
+        tg.addColorStop(1, '#cc4b00');
+        ctx.fillStyle = tg;
+        ctx.strokeStyle = '#6b2400';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, 3, 33, 29, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Leaf
+        ctx.fillStyle = '#40c057';
+        ctx.beginPath(); ctx.ellipse(12, -26, 11, 5, -0.4, 0, Math.PI * 2); ctx.fill();
+        // Tiny gold crown
+        ctx.fillStyle = '#ffd86b'; ctx.strokeStyle = '#7a4b00'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-13, -24); ctx.lineTo(-15, -38); ctx.lineTo(-5, -30);
+        ctx.lineTo(0, -41); ctx.lineTo(5, -30); ctx.lineTo(15, -38); ctx.lineTo(13, -24);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Eyes (swirly if dizzy!)
+        ctx.fillStyle = '#3b1500';
+        if (boss.dizzy > 0) {
+          ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('💫', 0, -45);
+          ctx.fillText('×', -11, 2); ctx.fillText('×', 11, 2);
+        } else {
+          ctx.beginPath(); ctx.arc(-11, -1, 4, 0, Math.PI * 2); ctx.arc(11, -1, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = '#3b1500'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 9, 8, 0.15, Math.PI - 0.15); ctx.stroke();
+        break;
+      }
+
+      case 'snowman': {
+        // Plump Juggling Snowman with red bucket hat & carrot nose
+        ctx.fillStyle = '#f2faff'; ctx.strokeStyle = '#75b0d6'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(0, 12, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -15, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Red festive scarf
+        ctx.fillStyle = '#e63946';
+        ctx.fillRect(-16, -2, 32, 7);
+        ctx.fillRect(8, 3, 7, 14);
+        // Bucket hat
+        ctx.fillStyle = '#c1121f'; ctx.strokeStyle = '#ffd86b'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-14, -28); ctx.lineTo(-10, -45); ctx.lineTo(10, -45); ctx.lineTo(14, -28);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Carrot nose & coal eyes
+        ctx.fillStyle = '#1d2d44';
+        ctx.beginPath(); ctx.arc(-6, -18, 2.8, 0, Math.PI * 2); ctx.arc(6, -18, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff7b00';
+        ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(15 * boss.facing, -12); ctx.lineTo(0, -9); ctx.closePath(); ctx.fill();
+        break;
+      }
+
+      case 'cupcake': {
+        // Choco-Frosting Cupcake Baron with cherry crown!
+        ctx.fillStyle = '#6f3b28'; ctx.strokeStyle = '#381a10'; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(-24, 32); ctx.lineTo(-30, 0); ctx.lineTo(30, 0); ctx.lineTo(24, 32);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Swirly pink frosting top
+        ctx.fillStyle = '#ff85b3'; ctx.strokeStyle = '#a82258';
+        ctx.beginPath(); ctx.arc(0, -4, 28, Math.PI, 0); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -18, 17, Math.PI, 0); ctx.fill(); ctx.stroke();
+        // Cherry on top
+        ctx.fillStyle = '#e61938';
+        ctx.beginPath(); ctx.arc(0, -35, 7.5, 0, Math.PI * 2); ctx.fill();
+        // Eyes
+        ctx.fillStyle = '#290d05';
+        ctx.beginPath(); ctx.arc(-10, 12, 4, 0, Math.PI * 2); ctx.arc(10, 12, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffd86b';
+        ctx.fillRect(-16, -2, 6, 4); ctx.fillRect(6, -10, 6, 4);
+        break;
+      }
+
+      case 'icicle_golem': {
+        // Hovering Crystal Icicle Guardian
+        const cg = ctx.createLinearGradient(0, -36, 0, 36);
+        cg.addColorStop(0, '#e8fcff'); cg.addColorStop(0.5, '#6ce0ff'); cg.addColorStop(1, '#1d7ab3');
+        ctx.fillStyle = cg; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, -38); ctx.lineTo(29, -8); ctx.lineTo(18, 34);
+        ctx.lineTo(-18, 34); ctx.lineTo(-29, -8);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Glowing eyes
+        ctx.fillStyle = boss.state === 'rest' ? '#ffd86b' : '#082c4f';
+        ctx.beginPath(); ctx.arc(-10, -4, 4.5, 0, Math.PI * 2); ctx.arc(10, -4, 4.5, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case 'nutcracker': {
+        // Clockwork Nutcracker Soldier!
+        ctx.fillStyle = '#d62839'; ctx.strokeStyle = '#ffd86b'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.roundRect(-24, -10, 48, 42, 8); ctx.fill(); ctx.stroke();
+        // Gold jacket stripes
+        ctx.strokeStyle = '#ffd86b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-14, 4); ctx.lineTo(14, 4); ctx.moveTo(-14, 15); ctx.lineTo(14, 15); ctx.stroke();
+        // Face
+        ctx.fillStyle = '#ffdfc4'; ctx.strokeStyle = '#4a2a18'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-18, -30, 36, 22, 6); ctx.fill(); ctx.stroke();
+        // Tall shako hat
+        ctx.fillStyle = '#1d2d50'; ctx.strokeStyle = '#ffd86b';
+        ctx.fillRect(-19, -48, 38, 20); ctx.strokeRect(-19, -48, 38, 20);
+        // Mustache & eyes
+        ctx.fillStyle = '#222';
+        ctx.beginPath(); ctx.arc(-7, -22, 3, 0, Math.PI * 2); ctx.arc(7, -22, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.ellipse(-7, -14, 7, 3, -0.2, 0, Math.PI * 2); ctx.ellipse(7, -14, 7, 3, 0.2, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case 'tree': {
+        // Disco Christmas Tree Boss!
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(-9, 26, 18, 16);
+        const layers = [
+          { y: 28, w: 36, h: 32 },
+          { y: 4, w: 30, h: 30 },
+          { y: -18, w: 22, h: 28 }
+        ];
+        for (const l of layers) {
+          ctx.fillStyle = '#1b8a4b';
+          ctx.strokeStyle = '#0d4a26';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-l.w, l.y); ctx.lineTo(0, l.y - l.h); ctx.lineTo(l.w, l.y);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        // Sparkling disco baubles
+        const cols = ['#ff4d6d', '#ffd166', '#4cc9f0', '#f72585'];
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = cols[(i + Math.floor(timeSec * 4)) % cols.length];
+          ctx.beginPath();
+          ctx.arc((i % 2 ? -1 : 1) * (10 + i * 2), 20 - i * 8, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Golden Star topper
+        ctx.fillStyle = '#ffe066';
+        ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('⭐', 0, -43);
+        // Funny eyes
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(-8, -4, 4.5, 0, Math.PI * 2); ctx.arc(8, -4, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath(); ctx.arc(-8, -4, 2.2, 0, Math.PI * 2); ctx.arc(8, -4, 2.2, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case 'frost_king': {
+        // Grand Finale: Blizzard Frost King!
+        // Aurora cloak
+        const kg = ctx.createLinearGradient(0, -36, 0, 36);
+        kg.addColorStop(0, '#9bf6ff'); kg.addColorStop(0.5, '#3a86ff'); kg.addColorStop(1, '#5a189a');
+        ctx.fillStyle = kg; ctx.strokeStyle = '#e0fbff'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-28, 34); ctx.quadraticCurveTo(-34, -10, -18, -28);
+        ctx.lineTo(18, -28); ctx.quadraticCurveTo(34, -10, 28, 34);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Snowy beard
+        ctx.fillStyle = '#f2fcff';
+        ctx.beginPath(); ctx.moveTo(-18, -4); ctx.lineTo(0, 24); ctx.lineTo(18, -4); ctx.closePath(); ctx.fill();
+        // Glowing Ice Crown
+        ctx.fillStyle = '#ffd86b'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-18, -26); ctx.lineTo(-22, -44); ctx.lineTo(-9, -34);
+        ctx.lineTo(0, -49); ctx.lineTo(9, -34); ctx.lineTo(22, -44); ctx.lineTo(18, -26);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Fierce glowing cyan eyes
+        ctx.fillStyle = boss.phase === 2 ? '#ff5964' : '#7df9ff';
+        ctx.beginPath(); ctx.arc(-9, -14, 4.5, 0, Math.PI * 2); ctx.arc(9, -14, 4.5, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawProjectilesAndGift() {
+    for (const pr of projectiles) {
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      ctx.fillStyle = pr.color;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.8;
+      if (pr.style === 'icicle') {
+        ctx.beginPath(); ctx.moveTo(-7, -10); ctx.lineTo(7, -10); ctx.lineTo(0, 13); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(0, 0, pr.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (giftDrop) {
+      const gx = giftDrop.x + giftDrop.w / 2;
+      const gy = giftDrop.y + giftDrop.h / 2 + Math.sin(giftDrop.bob) * 5;
+
+      // Golden light pillar
+      const beam = ctx.createLinearGradient(gx, gy - 180, gx, gy + 30);
+      beam.addColorStop(0, 'rgba(255, 224, 120, 0)');
+      beam.addColorStop(1, 'rgba(255, 224, 120, 0.34)');
+      ctx.fillStyle = beam;
+      ctx.fillRect(gx - 34, gy - 180, 68, 210);
+
+      // Gift box
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(Math.sin(giftDrop.bob * 1.3) * 0.08);
+      ctx.fillStyle = '#e62e45';
+      ctx.strokeStyle = '#fff5cc';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.roundRect(-22, -22, 44, 44, 9); ctx.fill(); ctx.stroke();
+      // Gold ribbon
+      ctx.fillStyle = '#ffd86b';
+      ctx.fillRect(-5, -22, 10, 44);
+      ctx.fillRect(-22, -5, 44, 10);
+      // Bow
+      ctx.beginPath(); ctx.ellipse(-9, -25, 9, 5, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(9, -25, 9, 5, 0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Label above gift
+      ctx.fillStyle = '#ffe588';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🎁 ЗАБЕРИ ПОДАРОК!', gx, gy - 38);
+    }
+  }
+
+  function renderGame() {
+    drawBackground();
+
+    ctx.save();
+    let sx = 0, sy = 0;
+    if (shakeTimer > 0) {
+      sx = (Math.random() - 0.5) * shakeMag;
+      sy = (Math.random() - 0.5) * shakeMag;
+    }
+    ctx.translate(-Math.round(cameraX) + sx, sy);
+
+    drawPlatforms();
+    drawCheckpointAndDecor();
+    drawEnemies();
+    drawBoss();
+    drawProjectilesAndGift();
+
+    // Draw Pusheen (main hero!) with New Year's Santa hat
+    if (player) {
+      // Soft ground shadow if near floor
+      ctx.fillStyle = 'rgba(0, 10, 30, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(player.x + player.w / 2, player.y + player.h + 1, 20, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const blink = player.invuln > 0 && Math.floor(player.invuln * 16) % 2 === 0;
+      drawPusheenWithSantaHat(
+        ctx,
+        player.x + player.w * 0.5,
+        player.y + player.h * 0.45,
+        58, 44,
+        player.facing,
+        player.squashX, player.squashY,
+        player.walkPhase,
+        player.hatPomX, player.hatPomY,
+        blink
+      );
+    }
+
+    // World particles
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const f of fireworks) {
+      ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+      ctx.fillStyle = f.color;
+      ctx.beginPath(); ctx.arc(f.x, f.y, 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // Foreground falling snow
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    for (const s of bgSnow) {
+      if (s.layer >= 0.6) {
+        const sx = ((s.x - cameraX * 0.65) % (viewW + 40) + (viewW + 40)) % (viewW + 40) - 20;
+        ctx.beginPath();
+        ctx.arc(sx, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // =========================================================================
+  // 8. UI FLOW: MENU, HUD, GIFT UNWRAPPING, AND FINAL "СНЕЖИНКА" PUZZLE
+  // =========================================================================
+  const menuOverlay = document.getElementById('menuOverlay');
+  const giftOverlay = document.getElementById('giftOverlay');
+  const stateOverlay = document.getElementById('stateOverlay');
+  const puzzleOverlay = document.getElementById('puzzleOverlay');
+  const hudEl = document.getElementById('hud');
+  const touchEl = document.getElementById('touchControls');
+
+  function hideAllOverlays() {
+    menuOverlay.classList.remove('active');
+    giftOverlay.classList.remove('active');
+    stateOverlay.classList.remove('active');
+    puzzleOverlay.classList.remove('active');
+  }
+
+  function renderLetterBag(containerId, small = false) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = '';
+    for (let i = 0; i < 8; i++) {
+      const got = progress.completed.includes(i);
+      const chip = document.createElement('div');
+      chip.className = (small ? 'mini-letter' : 'bag-chip') + (got ? ' got' : '');
+      chip.textContent = got ? LEVEL_LETTERS[i] : '?';
+      el.appendChild(chip);
+    }
+  }
+
+  function updateHUD() {
+    document.getElementById('lvlLabel').textContent = `❄️ Ур. ${currentLevelIdx + 1}/8`;
+    document.getElementById('scoreDisplay').textContent = score;
+    if (player) {
+      let h = '';
+      for (let i = 0; i < player.maxHp; i++) h += i < player.hp ? '❤️' : '🤍';
+      document.getElementById('heartsDisplay').textContent = h;
+    }
+    renderLetterBag('lettersMini', true);
+  }
+
+  function refreshMenu() {
+    renderLetterBag('menuLettersBag', false);
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = '';
+
+    for (let i = 0; i < LEVELS.length; i++) {
+      const lv = LEVELS[i];
+      const unlocked = (i + 1) <= progress.unlocked;
+      const done = progress.completed.includes(i);
+
+      const tile = document.createElement('div');
+      tile.className = 'lvl-tile ' + (done ? 'done' : unlocked ? 'unlocked' : 'locked');
+      tile.innerHTML = `
+        <div class="lvl-num">${unlocked ? (i + 1) : '🔒'}</div>
+        <div class="lvl-sub">${lv.name}</div>
+        <div class="lvl-badge">${done ? '🎁 ' + lv.letter : (unlocked ? '▶' : '—')}</div>
+      `;
+      if (unlocked) {
+        tile.addEventListener('click', () => {
+          audio.unlock();
+          audio.sfxClick();
+          startLevel(i);
+        });
+      }
+      grid.appendChild(tile);
+    }
+
+    const allDone = progress.completed.length >= 8;
+    const btnPlay = document.getElementById('btnPlayNext');
+    const nextIdx = Math.min(7, progress.unlocked - 1);
+    btnPlay.textContent = allDone ? '🎄 Переиграть уровень 1' : `🎄 Играть: Уровень ${nextIdx + 1}`;
+
+    const btnPuz = document.getElementById('btnOpenPuzzle');
+    btnPuz.style.display = allDone ? 'inline-flex' : 'none';
+    btnPuz.textContent = progress.solved ? '❄️ Слово СНЕЖИНКА!' : '✨ Собрать секретное слово!';
+  }
+
+  function openMenu() {
+    gameState = 'menu';
+    audio.inGame = false;
+    hudEl.style.display = 'none';
+    touchEl.style.display = 'none';
+    document.getElementById('bossBarWrap').style.display = 'none';
+    hideAllOverlays();
+    refreshMenu();
+    menuOverlay.classList.add('active');
+  }
+
+  function startLevel(idx) {
+    hideAllOverlays();
+    loadLevel(idx, false);
+    gameState = 'playing';
+    audio.inGame = true;
+    hudEl.style.display = 'flex';
+    touchEl.style.display = 'flex';
+  }
+
+  function openStateOverlay(title, desc, canResume) {
+    hideAllOverlays();
+    document.getElementById('stateTitle').textContent = title;
+    document.getElementById('stateDesc').textContent = desc;
+    document.getElementById('btnStateResume').style.display = canResume ? 'inline-flex' : 'none';
+    stateOverlay.classList.add('active');
+  }
+
+  function togglePause() {
+    if (gameState === 'playing') {
+      gameState = 'paused';
+      audio.inGame = false;
+      openStateOverlay(`❄️ Пауза — Ур. ${currentLevelIdx + 1}`, levelCfg.name, true);
+    } else if (gameState === 'paused') {
+      hideAllOverlays();
+      gameState = 'playing';
+      audio.inGame = true;
+    }
+  }
+
+  function onLevelCompleted() {
+    gameState = 'gift';
+    audio.inGame = false;
+    audio.sfxFanfare();
+
+    if (!progress.completed.includes(currentLevelIdx)) {
+      progress.completed.push(currentLevelIdx);
+    }
+    if (currentLevelIdx + 2 > progress.unlocked) {
+      progress.unlocked = Math.min(8, currentLevelIdx + 2);
+    }
+    if (score > progress.bestScore) progress.bestScore = score;
+    saveProgress();
+    updateHUD();
+
+    // Prepare Gift Unwrap Modal
+    hideAllOverlays();
+    document.getElementById('giftTitle').textContent = `🎁 Подарок уровня ${currentLevelIdx + 1}!`;
+    document.getElementById('giftSub').textContent = `Ты победил(а) босса «${levelCfg.bossName}»! Нажми на подарочек, чтобы открыть его:`;
+    document.getElementById('giftBoxBtn').style.display = 'flex';
+    document.getElementById('revealedLetterWrap').style.display = 'none';
+    document.getElementById('revealedLetterChar').textContent = levelCfg.letter;
+
+    const allDone = progress.completed.length >= 8;
+    const btnNext = document.getElementById('btnNextAfterGift');
+    if (allDone) {
+      btnNext.textContent = '✨ Собрать секретное слово!';
+    } else {
+      btnNext.textContent = `Уровень ${Math.min(8, currentLevelIdx + 2)} ➔`;
+    }
+
+    giftOverlay.classList.add('active');
+  }
+
+  // Gift tap to unwrap
+  document.getElementById('giftBoxBtn').addEventListener('click', () => {
+    audio.unlock();
+    audio.sfxFanfare();
+    document.getElementById('giftBoxBtn').style.display = 'none';
+    document.getElementById('revealedLetterWrap').style.display = 'flex';
+    document.getElementById('giftSub').textContent = `Подарок открыт! Вот твоя новогодняя буква:`;
+    renderLetterBag('giftLettersBag', false);
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => spawnFirework(cameraX + viewW * (0.2 + i * 0.2), 140 + Math.random() * 80), i * 180);
+    }
+  });
+
+  document.getElementById('btnNextAfterGift').addEventListener('click', () => {
+    audio.sfxClick();
+    if (progress.completed.length >= 8) {
+      openWordPuzzle();
+    } else {
+      startLevel(Math.min(7, currentLevelIdx + 1));
+    }
+  });
+  document.getElementById('btnMapAfterGift').addEventListener('click', () => { audio.sfxClick(); openMenu(); });
+
+  // =========================================================================
+  // 9. FINAL WORD PUZZLE ("СНЕЖИНКА" FROM 8 SCRAMBLED LETTERS)
+  // =========================================================================
+  let puzzlePlaced = Array(8).fill(null); // each entry: pool index 0..7 or null
+
+  function openWordPuzzle() {
+    gameState = 'puzzle';
+    audio.inGame = false;
+    hudEl.style.display = 'none';
+    touchEl.style.display = 'none';
+    hideAllOverlays();
+    puzzlePlaced = Array(8).fill(null);
+    document.getElementById('victoryBlock').style.display = 'none';
+    document.getElementById('puzzleActions').style.display = 'flex';
+    document.getElementById('puzzleMsg').textContent = 'Все 8 подарков открыты! Нажимай на ёлочные шарики с буквами в нужном порядке, чтобы составить новогоднее слово:';
+    renderWordPuzzle();
+    puzzleOverlay.classList.add('active');
+  }
+
+  function renderWordPuzzle() {
+    const slotsEl = document.getElementById('puzzleSlots');
+    const poolEl = document.getElementById('puzzlePool');
+    slotsEl.innerHTML = '';
+    poolEl.innerHTML = '';
+
+    const currentStr = puzzlePlaced.map(idx => idx !== null ? LEVEL_LETTERS[idx] : '').join('');
+    const isWin = currentStr === TARGET_WORD;
+
+    for (let s = 0; s < 8; s++) {
+      const slot = document.createElement('div');
+      const poolIdx = puzzlePlaced[s];
+      slot.className = 'word-slot' + (poolIdx !== null ? (isWin ? ' correct' : ' filled') : '');
+      slot.textContent = poolIdx !== null ? LEVEL_LETTERS[poolIdx] : '';
+      if (poolIdx !== null && !isWin) {
+        slot.addEventListener('click', () => {
+          audio.sfxClick();
+          puzzlePlaced[s] = null;
+          renderWordPuzzle();
+        });
+      }
+      slotsEl.appendChild(slot);
+    }
+
+    for (let i = 0; i < 8; i++) {
+      const tile = document.createElement('div');
+      const used = puzzlePlaced.includes(i);
+      tile.className = 'pool-tile' + (used ? ' used' : '');
+      tile.textContent = LEVEL_LETTERS[i];
+      if (!used && !isWin) {
+        tile.addEventListener('click', () => {
+          audio.unlock();
+          audio.sfxClick();
+          const emptySlot = puzzlePlaced.indexOf(null);
+          if (emptySlot !== -1) {
+            puzzlePlaced[emptySlot] = i;
+            renderWordPuzzle();
+            checkWordPuzzle();
+          }
+        });
+      }
+      poolEl.appendChild(tile);
+    }
+  }
+
+  function checkWordPuzzle() {
+    if (puzzlePlaced.includes(null)) return;
+    const word = puzzlePlaced.map(i => LEVEL_LETTERS[i]).join('');
+    const slotsEl = document.getElementById('puzzleSlots');
+    if (word === TARGET_WORD) {
+      progress.solved = true;
+      saveProgress();
+      audio.sfxFanfare();
+      document.getElementById('victoryBlock').style.display = 'block';
+      document.getElementById('puzzleActions').style.display = 'none';
+      document.getElementById('puzzleMsg').textContent = 'Ты разгадал(а) волшебное новогоднее слово! ✨';
+      // Grand celebration fireworks!
+      for (let i = 0; i < 12; i++) {
+        setTimeout(() => {
+          spawnFirework(cameraX + viewW * (0.15 + Math.random() * 0.7), 70 + Math.random() * 190);
+        }, i * 240);
+      }
+    } else {
+      audio.sfxError();
+      slotsEl.classList.remove('shake');
+      void slotsEl.offsetWidth;
+      slotsEl.classList.add('shake');
+      document.getElementById('puzzleMsg').textContent = 'Почти получилось! Нажми на буквы сверху, чтобы переставить их ❄️';
+    }
+  }
+
+  document.getElementById('btnPuzzleClear').addEventListener('click', () => {
+    audio.sfxClick();
+    puzzlePlaced = Array(8).fill(null);
+    renderWordPuzzle();
+  });
+  document.getElementById('btnPuzzleHint').addEventListener('click', () => {
+    audio.sfxClick();
+    document.getElementById('puzzleMsg').textContent = '💡 Подсказка: она нежно кружится зимой с неба, у каждой свой узор и она тает на ладошке ❄️';
+  });
+  document.getElementById('btnPuzzleBack').addEventListener('click', () => { audio.sfxClick(); openMenu(); });
+  document.getElementById('btnReplayAll').addEventListener('click', () => { audio.sfxClick(); openMenu(); });
+  document.getElementById('btnResetProgress').addEventListener('click', () => {
+    progress = { unlocked: 1, completed: [], bestScore: 0, solved: false };
+    score = 0;
+    saveProgress();
+    audio.sfxClick();
+    openMenu();
+  });
+
+  // Buttons wiring
+  document.getElementById('btnPlayNext').addEventListener('click', () => {
+    audio.unlock();
+    audio.sfxClick();
+    const idx = progress.completed.length >= 8 ? 0 : Math.min(7, progress.unlocked - 1);
+    startLevel(idx);
+  });
+  document.getElementById('btnOpenPuzzle').addEventListener('click', () => {
+    audio.unlock();
+    audio.sfxClick();
+    openWordPuzzle();
+  });
+  document.getElementById('btnPause').addEventListener('click', () => { audio.sfxClick(); togglePause(); });
+  document.getElementById('btnStateResume').addEventListener('click', () => { audio.sfxClick(); togglePause(); });
+  document.getElementById('btnStateRestart').addEventListener('click', () => {
+    audio.sfxClick();
+    hideAllOverlays();
+    loadLevel(currentLevelIdx, checkpointReached && gameState === 'dead');
+    gameState = 'playing';
+    audio.inGame = true;
+    hudEl.style.display = 'flex';
+    touchEl.style.display = 'flex';
+  });
+  document.getElementById('btnStateMap').addEventListener('click', () => { audio.sfxClick(); openMenu(); });
+
+  function syncSoundButtons() {
+    const on = audio.enabled;
+    document.getElementById('btnSound').textContent = on ? '🔊' : '🔇';
+    document.getElementById('btnSoundMenu').textContent = on ? '🔊 Музыка: Вкл' : '🔇 Музыка: Выкл';
+  }
+  document.getElementById('btnSound').addEventListener('click', () => { audio.toggle(); syncSoundButtons(); });
+  document.getElementById('btnSoundMenu').addEventListener('click', () => { audio.toggle(); syncSoundButtons(); });
+
+  // =========================================================================
+  // 10. MAIN LOOP (60fps Fixed-Cap Delta Time)
+  // =========================================================================
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.033, (ts - lastTs) / 1000);
+    lastTs = ts;
+    timeSec += dt;
+
+    if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+
+    if (gameState === 'playing') {
+      updatePlatforms(dt);
+      updatePlayer(dt);
+      updateEnemiesAndHazards(dt);
+      updateBoss(dt);
+      updateGiftDrop(dt);
+
+      // Smooth Mario camera with look-ahead (works cleanly in both iPhone landscape & portrait!)
+      let targetCam;
+      if (bossActive) {
+        if (viewW >= levelCfg.arenaW + 20) {
+          targetCam = Math.max(0, levelCfg.arenaX - (viewW - levelCfg.arenaW) * 0.5);
+        } else {
+          const minArenaCam = levelCfg.arenaX - 24;
+          const maxArenaCam = levelCfg.arenaX + levelCfg.arenaW - viewW + 44;
+          targetCam = Math.max(minArenaCam, Math.min(maxArenaCam, player.x - viewW * 0.42));
+        }
+      } else {
+        targetCam = Math.max(0, Math.min(levelCfg.arenaX + levelCfg.arenaW - viewW + 40, player.x - viewW * 0.36 + player.facing * 42));
+      }
+      cameraX += (targetCam - cameraX) * Math.min(1, dt * 6.5);
+    } else if (gameState === 'menu') {
+      drawHeroPreview();
+    }
+
+    updateParticlesAndSnow(dt);
+    renderGame();
+
+    requestAnimationFrame(loop);
+  }
+
+  // Initialize Level 1 scenery behind title menu
+  loadLevel(0, false);
+  openMenu();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
